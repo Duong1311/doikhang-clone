@@ -1,0 +1,16 @@
+{
+  "name": "meme-doi-khang-lan",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Meme đối kháng chạy offline và chơi cùng bạn qua LAN",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
+  }
+}

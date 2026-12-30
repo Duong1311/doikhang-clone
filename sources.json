@@ -1,0 +1,197 @@
+{
+  "source": "https://meme-pk.quilbyte.workers.dev/",
+  "files": [
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/bia.webp",
+      "file": "public/art/bia.webp",
+      "bytes": 283382,
+      "sha256": "209535e4566c5b28efa49220bec20d4d65a135464d53c45a0e2772bd8f10cf5b"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/bia-xanh.webp",
+      "file": "public/art/bia-xanh.webp",
+      "bytes": 51230,
+      "sha256": "91629a11ff8b1419a193ae07ad56412de8cbc3b008e4ad0c52b60715673764a8"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/bia-do.webp",
+      "file": "public/art/bia-do.webp",
+      "bytes": 35496,
+      "sha256": "3dc3bf23fced48ec93852d044c26762e305bb36adc444dc3b12906ee10a25eee"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/the.webp",
+      "file": "public/art/the.webp",
+      "bytes": 408490,
+      "sha256": "7c714da17319b4e5aa8c99d7a597bdf12eff24700a252410bb96d13284dd959e"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/ca-to.webp",
+      "file": "public/art/ca-to.webp",
+      "bytes": 24150,
+      "sha256": "adb1382bb732c9c1a45ba588ca456504f8a98a2017d8cfd8da8484ff4ab81d8b"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/do-xom.webp",
+      "file": "public/art/do-xom.webp",
+      "bytes": 106742,
+      "sha256": "02ec77016fc37d1b62212284b0c840cfe5f4be9c7b0c53f7582894a174b32734"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/mat-xanh.webp",
+      "file": "public/art/mat-xanh.webp",
+      "bytes": 533646,
+      "sha256": "32f4c555bf5355aeb0a0cb65da4b8ebd3d25e9229befa0d8df78345cb3dce6f7"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/anh-do.webp",
+      "file": "public/art/anh-do.webp",
+      "bytes": 212296,
+      "sha256": "d04da674b9d64029cd0bccc7825483b0fb495cbc8d7f71237eff2372608446a6"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/meo-choi.webp",
+      "file": "public/art/meo-choi.webp",
+      "bytes": 433508,
+      "sha256": "a8e5bf7a5c67c70f659fcaa7ac0fcbe0617d75d755e2ed27647cad1f9c7ba062"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/meo-cam.webp",
+      "file": "public/art/meo-cam.webp",
+      "bytes": 469576,
+      "sha256": "c93948f5fa7ccad8034046736f8ac981063f2920e571c4b87e049a3c0426c845"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/meo-ca.webp",
+      "file": "public/art/meo-ca.webp",
+      "bytes": 332126,
+      "sha256": "47c40e06fe63f9df9b931114d85e2e5eee1dc8af7f822e8d738fa8803071caed"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/hai-ly.webp",
+      "file": "public/art/hai-ly.webp",
+      "bytes": 358338,
+      "sha256": "1cccc572b58815394b637faee6ea6877bb494bfbceb3f5defa8e57921e346ae7"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/meo-u.webp",
+      "file": "public/art/meo-u.webp",
+      "bytes": 221380,
+      "sha256": "98df923de79b424846add7f27bd3cd03c0ec9375fa5f9c5b6283e4eec09b579f"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/tho-vang.webp",
+      "file": "public/art/tho-vang.webp",
+      "bytes": 413256,
+      "sha256": "ce1874b6a9c0821f5c3d2037bb187fe2bd98edc399debd03ec0a5040481d920f"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/tho-hong.webp",
+      "file": "public/art/tho-hong.webp",
+      "bytes": 320382,
+      "sha256": "53ccb3733ddb726ac108e9a14381bae050fcab183664c5f57626ea15beeb0469"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/cho.webp",
+      "file": "public/art/cho.webp",
+      "bytes": 475738,
+      "sha256": "bc6bb83852f02869c9301a9b109194cb166cfd39626b4b2110c84d5b0037f6b2"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/gau.webp",
+      "file": "public/art/gau.webp",
+      "bytes": 398012,
+      "sha256": "fb0cc1d137290122e6f63cca7776756ccc147d45c0cbceec0f55de74a9e0b0f4"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/vit.webp",
+      "file": "public/art/vit.webp",
+      "bytes": 309858,
+      "sha256": "d154839041f0b83295a8e4f311747e3f8977b630172c47d328ca3064340d6f29"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/cho-rach.webp",
+      "file": "public/art/cho-rach.webp",
+      "bytes": 412622,
+      "sha256": "86811d624e8e620068e0fb2fd4a38dcb7302d5735ca96b5295ef71ecbd342083"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/map-cho-dem.webp",
+      "file": "public/art/map-cho-dem.webp",
+      "bytes": 164484,
+      "sha256": "3098bc48664a49de2364fbacd11e38846ceb4d072bea7cf519ac6f35645f61da"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/map-cho-dem-net.webp",
+      "file": "public/art/map-cho-dem-net.webp",
+      "bytes": 573890,
+      "sha256": "413863a75983e21e87e6b3d91e19aefb177b8623ce019e088f3b944f098d71e1"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/map-san-thuong.webp",
+      "file": "public/art/map-san-thuong.webp",
+      "bytes": 123446,
+      "sha256": "17884aa519562c6174c44dd486c9ccd70b773b0e6444ed14f6e97ec5f97a1743"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/map-san-thuong-net.webp",
+      "file": "public/art/map-san-thuong-net.webp",
+      "bytes": 357166,
+      "sha256": "27e3da75d6b94d90e41b0d8aa438b1e8514169c7a97a6eef328ebd10e03c2f80"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/map-tiem-net.webp",
+      "file": "public/art/map-tiem-net.webp",
+      "bytes": 109188,
+      "sha256": "0ec213e872ff090d6b91a9f41cf7f25d2fc5841bf61df4f72e7ad6d96a89fad4"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/map-tiem-net-net.webp",
+      "file": "public/art/map-tiem-net-net.webp",
+      "bytes": 406276,
+      "sha256": "e9b7431dee8c368375c2cd762e513975b2a310d4ebe474400a0d4d7b6a11891a"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/map-ruong.webp",
+      "file": "public/art/map-ruong.webp",
+      "bytes": 169200,
+      "sha256": "a2e266509da193132265adc258102b075338259d97b79ca2b1371317ed44a3b9"
+    },
+    {
+      "source": "https://meme-pk.quilbyte.workers.dev/art/map-ruong-net.webp",
+      "file": "public/art/map-ruong-net.webp",
+      "bytes": 607404,
+      "sha256": "d26831eca62b13073db929a61e4505a59e4bd68856b45fddd09fe90e11c11b7a"
+    },
+    {
+      "source": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HTEJl8y.ttf",
+      "file": "public/fonts/font-0.ttf",
+      "bytes": 122644,
+      "sha256": "557a1c42a7f8eb83f84255d475017b1235c1101b899367f974a1cbfa19cd7c3d"
+    },
+    {
+      "source": "https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HSMIF8y.ttf",
+      "file": "public/fonts/font-1.ttf",
+      "bytes": 126228,
+      "sha256": "aef76cd15b8c9faa1ff21951bb71963a774aa381526c557e5a52f38d430c4650"
+    },
+    {
+      "source": "https://fonts.gstatic.com/s/bungee/v17/N0bU2SZBIuF2PU_ECg.ttf",
+      "file": "public/fonts/font-2.ttf",
+      "bytes": 110456,
+      "sha256": "ff0ad5d7496a911460625f9052ea50b05e289065be71a1cb21c71896585224d2"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/bungee/OFL.txt",
+      "file": "public/fonts/bungee-OFL.txt",
+      "bytes": 4473,
+      "sha256": "d5787a50dde5be6c6daecab9ed459939b1bc37cff0d0e00257eaf1ec2cf4c16c"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/bevietnampro/OFL.txt",
+      "file": "public/fonts/bevietnampro-OFL.txt",
+      "bytes": 4397,
+      "sha256": "6b7f8f73609a25ea78c891e34cf37b06f8a676b7ea986e941e43b009110f2a85"
+    }
+  ]
+}

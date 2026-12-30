@@ -1,0 +1,7 @@
+# Dương
+
+Created with built-in ImageGen using the user-provided photograph. Final asset: `public/art/duong.webp`. Transparent 4 × 4 sheet with sixteen fighting poses; original photograph is not published.
+
+## Prompt
+
+Create a production 2D fighting game sprite sheet based on the man in the reference photo. Preserve his recognizable face, short swept black hair, black rectangular eyeglasses, and ornate black high collar ceremonial jacket with gold embroidery, gold epaulettes and red diagonal sash. Complete the outfit with dark trousers and black boots. Friendly chibi meme game style, large head, compact full body, thick dark outlines, clean flat shading. Actual transparent background. No text or grid lines. EXACTLY 4 columns by 4 rows of equal square cells on a square sheet. One full-body same man per cell, facing RIGHT in three-quarter side view. Consistent face, clothing, proportions and scale. Keep every silhouette entirely inside its own cell with generous margins, floor near 94 percent cell height. Ordered row1: fighting idle; breathing idle variation; forward step left; forward step right. Row2: knees bent jump; crouching guard; punch windup; straight punch right. Row3: high front kick right; low sweeping kick right; rising uppercut; standing forearm block. Row4: recoil from hit; knocked out lying on ground; proud victory raised fist; forward palm strike with a small golden glow contained within cell. No weapons, no other characters, no background scenery. Sixteen poses total. High resolution square sheet, ideally 2048x2048.

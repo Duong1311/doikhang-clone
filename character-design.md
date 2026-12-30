@@ -1,0 +1,9 @@
+# Phú
+
+Created with the built-in ImageGen tool, using the user-provided photograph as the identity reference. The original photo is not included in the public game files. Generated output was converted losslessly from PNG to `public/art/anh-kinh.webp`, preserving transparency and all sixteen cells.
+
+## Generation prompt
+
+Create a production 2D fighting game sprite sheet based on the person in the reference photograph. Preserve recognizable face, center-parted wavy black hair, transparent silver eyeglasses, black high collar coat. Friendly stylized chibi meme fighter with large head, short full body, dark trousers and sneakers, thick dark outlines, clean flat shading, readable at small size. Actual transparent background, no text, no grid lines, no props or scenery. EXACTLY 4 columns by 4 rows of equal square cells, total square sheet. Each cell has one full-body same character, facing RIGHT in 3/4 side view, entire silhouette contained inside cell with generous margins, feet aligned near 94 percent cell height, same consistent head and body scale throughout. Ordered frames left to right row by row: row1 neutral fighting idle, second idle slight breathing variation, forward step left foot, forward step right foot. row2 jumping knees bent, low crouching guard, punch windup, extended straight punch to right. row3 extended high front kick to right, low sweeping kick to right, rising uppercut, standing forearm block. row4 recoiling from hit, knocked out lying on floor (keep wholly inside own cell), smiling victory fist raised, powerful forward palm strike with subtle orange glow confined within cell. Only this same man repeated in these sixteen poses, consistent outfit and face, no other characters. Output high resolution 2048x2048 if possible. This sheet will be divided into 16 equal cells by the game.
+
+Actual output: 1254 × 1254, RGBA. The renderer derives cell size from image width rather than assuming 512-pixel cells.
