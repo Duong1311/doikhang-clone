@@ -20,6 +20,7 @@ const CHARS = [
   { id:'tuan', name:'Tuấn', custom:1, hp:94, spd:3.5, back:2.9, sp:'Tử nguyệt kiếm khí', ult:'Tam trảm phá không' },
   { id:'hiep', name:'Anh Hiệp', custom:1, hp:115, spd:2.4, back:2, sp:'Cự linh thần chưởng', ult:'Địa long song chấn' },
   { id:'ninh', name:'Ninh', custom:1, hp:96, spd:2.8, back:2.5, sp:'Huyền băng phi kiếm', ult:'Thiên kiếm trường hồng' },
+  { id:'yasuo', name:'Yasuo', hp:96, spd:3.1, back:2.5, sp:'Bão kiếm', ult:'Trăn trối' },
 ];
 // f: [đến khung, dáng]. on..off: khung gây sát thương. rx: tầm. hy: độ cao đòn. lv: low phải ngồi đỡ, high phải đứng đỡ.
 // next: phím nối đòn, chỉ nối được khi đòn trước đã chạm đối thủ.
@@ -61,7 +62,7 @@ const mvOf = (c, k) => { const b = MV[k]; if (!c.q || !b.dmg || b.air || k === '
 const SCALE = [1]; for (let i = 1; i < 10; i++) SCALE.push(SCALE[i - 1] * .87);
 const STAGE = 1000, G = .55;
 
-const SKILL2 = { kinh:{name:'Ảnh độn kiếm trảm',color:'#b3bfff'}, duong:{name:'Thiên giáng kim ấn',color:'#ffd44d'}, tuan:{name:'Thăng long ảnh cước',color:'#c59cff'}, hiep:{name:'Chấn địa phá thủ',color:'#ffa259'}, ninh:{name:'Lục mang kiếm trận',color:'#76efff'} };
+const SKILL2 = { yasuo:{name:'Phong trảm',color:'#5befff'}, kinh:{name:'Ảnh độn kiếm trảm',color:'#b3bfff'}, duong:{name:'Thiên giáng kim ấn',color:'#ffd44d'}, tuan:{name:'Thăng long ảnh cước',color:'#c59cff'}, hiep:{name:'Chấn địa phá thủ',color:'#ffa259'}, ninh:{name:'Lục mang kiếm trận',color:'#76efff'} };
 const skillOf = c => SKILL2[c.id] || {name:'Bộc phát phá thủ',color:'#e3c7ff'};
 const readySkill = (A,k) => A.energy >= (k === 'sp' ? 20 : 35) && !A.cd[k];
 const mk = (c, x, face) => ({ c, x, y:0, vx:0, vy:0, face, hp:c.hp, rage:0, energy:100, cd:{sp:0,skill:0,evade:0}, evadeBuffer:0, escapeBuffer:0, ju:0, jumps:0, mv:null, t:0, did:0, stun:0, bs:0, down:0, fall:false, inv:0, combo:0, cdmg:0, jug:0, duck:false, walk:0, pv:{}, inp:{}, name:'' });
@@ -90,6 +91,9 @@ function land(w, A, D, m, o = {}) { // đòn chạm đối thủ
     if (!o.proj && !m.air) A.vx = -dir * 1.6;
     w.stop = 4; ev(w, 'block', { x:D.x - dir * 26, y:D.y - 72 }); return 2;
   }
+  if (D.flow >= 100 && !o.ult) {
+    D.flow=0; D.inv=7; ev(w,'block',{x:D.x,y:D.y-70}); return 2;
+  }
   const hurtNow = D.stun > 0 || D.fall; if (!hurtNow) { D.combo = 0; D.cdmg = 0; D.jug = 0; }
   const counter = D.mv && !hurtNow;
   D.combo++; if (D.fall) D.jug++;
@@ -105,21 +109,30 @@ function land(w, A, D, m, o = {}) { // đòn chạm đối thủ
   return 1;
 }
 
-function start(w, A, k) { A.mv = k; A.t = 0; A.did = 0; A.duck = !!MV[k].duck; A.q?.shift(); ev(w, 'move', { k, who:idx(w, A) }); }
+// During an attack keep the full return animation queued. It starts on recovery.
+const SHEATHE_FRAMES = 16;
+function start(w, A, k) {
+  if (A.c.id==='yasuo' && k!=='evade') {
+    // Alternate only on actual openers, including whiffs. Rollback keeps this per fighter.
+    if(k==='p1') A.horizontal=!A.horizontal;
+    if (!A.mv && (!A.blade || A.blade<=SHEATHE_FRAMES/2)) { A.flash=5; ev(w,'steel'); }
+    A.blade=SHEATHE_FRAMES;
+  }
+  A.mv = k; A.t = 0; A.did = 0; A.duck = !!MV[k].duck; A.q?.shift(); ev(w, 'move', { k, who:idx(w, A) }); }
 // Đọc phím thành chiêu. Trả về tên đòn hoặc null
 function command(w, A, e) {
   if (e.s && e.modU) return readySkill(A,'skill') ? 'skill' : null;
   if (e.s && e.modD && A.y === 0 && RUSH[A.c.id] && readySkill(A,'sp')) return RUSH[A.c.id].move;
   if (e.s && A.y === 0 && readySkill(A,'sp') && !w.pr.some(p => p.o === A && !MUA(p))) return 'sp';
   if (A.y < 0) return e.s ? 'jk' : e.p ? 'jp' : null;
-  if (e.x && A.rage >= 100) return 'ult';
+  if (e.x && A.rage >= 100 && (A.c.id!=='yasuo' || airborne(w.f[1-idx(w,A)]))) return 'ult';
   if (e.p && e.modU) return 'up';
   if (e.p && e.modD) return 'sw';
   if (e.p) return 'p1';
   return null;
 }
 
-const lan = f => f.c.id === 'u' && f.mv === 'ult' && f.t > 14 && f.t < 122 && f.n < 5; // đang lăn thì đi xuyên qua đối thủ
+const lan = f => (f.c.id==='yasuo' && f.mv==='evade') || f.c.id === 'u' && f.mv === 'ult' && f.t > 14 && f.t < 122 && f.n < 5; // đang lăn thì đi xuyên qua đối thủ
 const dung = (A, D) => { if (A.did === 1 && D.hp > 0) { D.y = 0; D.vy = 0; D.fall = false; } }; // giữ đối thủ đứng để dính trọn chuỗi
 const het = (A, k, m) => { // bước kết thúc đòn
   if (k !== 'ult') return m.end; const id = A.c.id, d = A.did;
@@ -183,8 +196,57 @@ function advancedSkill(w,A,D,t) {
     if (Math.abs(D.x-A.x)<(ground?330:115) && (ground?D.y>-20:Math.abs(D.y-A.y)<100)) land(w,A,D,{dmg:ground?15:12,stun:30,kb:8,lift:8,big:1,sp:1,hy:-40,lv:ground?'low':undefined},{guardBreak:1,dir:D.x>=A.x?1:-1,y:D.y-50});
   }
 }
+const airborne = f => f.fall && f.y<0 && f.hp>0 && !f.inv;
+function windStrike(w,A,D,spin=false) {
+  const charged=A.stacks===2;
+  if(charged) A.stacks=0;
+  if(charged && !spin) {
+    qiShot(w,A,{effect:'gust',color:'#76edff',speed:9,r:42,damage:11});
+    Object.assign(w.pr.at(-1).m,{lift:12,kb:1});
+    return;
+  }
+  const dx=(D.x-A.x)*A.face;
+  if((spin?Math.abs(dx)<145:dx>=0&&dx<182) && Math.abs(D.y-A.y)<95) {
+    const hit=land(w,A,D,{dmg:spin?10:8,sp:1,kb:2,stun:18,lift:charged?12:0});
+    if(hit===1 && !charged) { A.stacks=(A.stacks||0)+1; A.stackTime=360; }
+  }
+}
+function windMove(w,A,D,e,k,t,dx) {
+  A.vx*=.65;
+  if(k!=='ult' && e.x && A.rage>=100 && airborne(D)) return fire(w,A,'ult');
+  if(k==='sp' && t===6) {
+    if(A.wallCast) { A.wallX=A.x+74*A.face; A.wall=150; }
+    else windStrike(w,A,D);
+  }
+  if(k==='skill' && t===9 && dx>=0 && dx<165 && D.y>-165)
+    land(w,A,D,{dmg:10,lift:13,stun:30,kb:1,big:1,sp:1});
+  if(k==='ult') {
+    if(t<=23 && airborne(D)) {
+      A.x=D.x+(D.x>STAGE/2?-62:62); A.face=Math.sign(D.x-A.x);
+      A.y=D.y; A.vy=0; A.inv=3;
+      if([1,8,15,23].includes(t)) {
+        const last=t===23;
+        land(w,A,D,{dmg:last?12:6,stun:18,kb:last?7:0,lift:last?-12:2,big:last},{ult:1});
+      }
+    }
+  }
+  if(t>=(k==='ult'?39:k==='skill'?30:22)) A.mv=null;
+}
+
 function act(w, A, D, e) {
   const m = mvOf(A.c, A.mv), t = ++A.t, k = A.mv, dx = (D.x - A.x) * A.face;
+  if(A.c.id==='yasuo') {
+    if(['sp','skill','ult'].includes(k)) return windMove(w,A,D,e,k,t,dx);
+    if(k==='evade') {
+      if(e.s && readySkill(A,'sp') && !A.spin) {
+        A.energy-=20; A.cd.sp=65; A.q.shift(); A.spin=1; A.blade=SHEATHE_FRAMES;
+      }
+      if(A.spin && !A.did && t>=8) { windStrike(w,A,D,true); A.did=1; }
+      A.vx=A.evadeDir*(t<14?16:4);
+      if(t>=16) A.mv=null;
+      return;
+    }
+  }
   if (k === 'evade') {
     A.vx = A.evadeDir * (A.y < 0 ? 8 : 10); if (t < 9) A.inv = Math.max(A.inv,2);
   } else if (k === 'skill') {
@@ -303,6 +365,7 @@ function fire(w, A, c) {
     if (!readySkill(A,resource)) return;
     A.energy -= resource === 'sp' ? 20 : 35; A.cd[resource] = resource === 'sp' ? 65 : 160;
   }
+  if(A.c.id==='yasuo' && c==='sp') A.wallCast=!!A.q[0]?.modD;
   start(w, A, c);
   if (c === 'ult') { A.q=[]; A.rage = 0; A.vx = 0; w.stop = 46; w.dark = 46; ev(w, 'ult', { who:idx(w, A) }); }
 }
@@ -318,6 +381,17 @@ function read(w, A, raw) {
 function stepF(w, A, D, raw) {
   read(w, A, raw); const B = A.face > 0 ? 'l' : 'r', e = {};
   for (const z of A.q) z.n--; A.q = A.q.filter(z => z.n > 0); if (A.q.length) { const q=A.q[0]; e[q.k]=true; e.modU=q.modU; e.modD=q.modD; } if (A.ju > 0) { A.ju--; e.j = true; } e.v=A.evadeBuffer>0; if(A.evadeBuffer>0) A.evadeBuffer--; e.o=A.escapeBuffer>0; if(A.escapeBuffer>0) A.escapeBuffer--;
+  if(A.c.id==='yasuo') {
+    if(A.wall>0) A.wall--;
+    if(A.flash>0) A.flash--;
+    if(A.stackTime>0 && !--A.stackTime) A.stacks=0;
+    if(A.mv && (A.mv!=='evade'||A.spin)) A.blade=SHEATHE_FRAMES;
+    else if(A.blade>0 && !--A.blade && !A.stun && !A.down) ev(w,'steel');
+    if(A.mv!=='evade') A.spin=0;
+    if(A.mv==='evade' && A.spin && A.t===0) ev(w,'steel');
+    if(!A.stun && !A.down && !A.fall && (!A.mv || A.mv==='evade'))
+      A.flow=Math.min(100,(A.flow||0)+Math.abs(A.vx)/6);
+  }
   if (A.inv > 0) A.inv--;
   const alive = A.hp > 0 && !w.over;
   for (const key of Object.keys(A.cd)) if (A.cd[key]>0) A.cd[key]--;
@@ -328,6 +402,9 @@ function stepF(w, A, D, raw) {
     A.vy=0; start(w,A,'evade'); A.q=[]; A.inv=9; ev(w,'dash',{x:A.x}); return;
   }
   if (alive && e.v && !A.down && !A.stun && !A.fall && !A.bs && !A.mv && !A.cd.evade && A.energy>=25) {
+    if(A.c.id==='yasuo' && e.s && !A.cd.sp && A.energy>=45) {
+      A.spin=1; A.energy-=20; A.cd.sp=65; A.blade=SHEATHE_FRAMES;
+    }
     A.energy-=25; A.cd.evade=65; A.evadeDir=raw[B]?-A.face:A.face;
     A.vy=0; start(w,A,'evade'); A.q=[]; A.inv=9; ev(w,'dash',{x:A.x}); return;
   }
@@ -344,7 +421,7 @@ function stepF(w, A, D, raw) {
       else {
         const dir = (raw.r ? 1 : 0) - (raw.l ? 1 : 0), fw = dir * A.face;
         let v = A.duck ? 0 : dir * (fw > 0 ? A.c.spd : A.c.back);
-        A.vx += (v - A.vx) * .5; if (dir && !A.duck) A.walk += .13 * fw;
+        A.vx += (v - A.vx) * .5; if (dir && !A.duck) A.walk += A.c.id==='yasuo' ? A.vx*A.face/12 : .13*fw;
       }
     } else {
       if (e.j && A.jumps<2) { A.jumps++; A.ju=0; A.vy=-9; ev(w,'jump',{x:A.x}); }
@@ -368,6 +445,9 @@ function step(w, i0, i1) {
   for (const f of w.f) f.x = Math.max(36, Math.min(STAGE - 36, f.x));
   for (const p of w.pr) {
     const D = p.o === A ? B : A; p.life--; p.x += p.vx; p.y += p.vy; p.vy += p.g;
+    if(D.wall>0 && !MUA(p) && p.y>-200 && Math.abs(p.x-D.wallX)<=p.r+Math.abs(p.vx)){
+      p.life=0; ev(w,'block',{x:D.wallX,y:p.y}); continue;
+    }
     if(Number.isFinite(p.remaining)){p.remaining-=Math.max(Math.abs(p.vx),Math.abs(p.vy));if(p.remaining<0){p.life=0;continue;}}
     if(p.effect==='seal'&&p.y>-8){p.life=0;ev(w,'boom',{x:p.x});continue;}
     if (p.k === 'banh' && p.y > -14) { p.y = -14; p.vy = -4.8; }
@@ -381,10 +461,43 @@ function step(w, i0, i1) {
   for(let i=0;i<sh.length;i++)for(let j=i+1;j<sh.length;j++)if(sh[i].life>0&&sh[j].life>0&&sh[i].o!==sh[j].o&&Math.abs(sh[i].x-sh[j].x)<sh[i].r+sh[j].r&&Math.abs(sh[i].y-sh[j].y)<sh[i].r+sh[j].r){sh[i].life=sh[j].life=0;ev(w,'block',{x:(sh[i].x+sh[j].x)/2,y:(sh[i].y+sh[j].y)/2});}
 
   w.pr = w.pr.filter(p => p.life > 0 && p.x > -260 && p.x < STAGE + 260);
-  if (!w.over && (A.hp <= 0 || B.hp <= 0 || w.time <= 0)) { w.over = true; w.win = Math.abs(A.hp - B.hp) < .01 ? -1 : A.hp > B.hp ? 0 : 1; ev(w, 'ko', { win:w.win, time:A.hp > 0 && B.hp > 0 }); }
+  if (!w.over && (A.hp <= 0 || B.hp <= 0 || w.time <= 0)) { w.over = true; w.win = Math.abs(A.hp - B.hp) < .01 ? -1 : A.hp > B.hp ? 0 : 1; if(w.f[w.win]?.c.id==='yasuo') { w.f[w.win].blade=30; w.f[w.win].mv=null; } ev(w, 'ko', { win:w.win, time:A.hp > 0 && B.hp > 0 }); }
 }
 
-function pose(w, f) { // dáng cần vẽ
+function horizontalCut(f) {
+  return f.mv==='p1' ? f.horizontal : !f.horizontal;
+}
+function pose(w, f) {
+  if(f.c.id==='yasuo' && f.hp>0 && !f.down && !f.fall && !f.stun && !f.bs) {
+    if(w.over && w.win===idx(w,f)) return f.blade>10?'lower':f.blade?'insert':'win';
+    if(f.flash>3 && f.mv && f.mv!=='ult' && f.mv!=='p1') return 'insert';
+    // Contact at ticks 5, 5 and 6 respectively. Keep recovery out of the windup.
+    const t=f.t;
+    if(f.mv==='p1'||f.mv==='p2') {
+      const opening=f.mv==='p1';
+      if(horizontalCut(f)) {
+        if(t<3) return opening?'grip':'angleHigh';
+        if(t<5) return opening?'drawSide':'angleMid';
+        return t<8?'sideCut':t<12?'sideEnd':t<15?'sideCut':'angleMid';
+      }
+      if(t<3) return opening?'grip':'sideEnd';
+      return t<5?'angleLow':t<7?'angleMid':t<12?'angleHigh':t<15?'angleMid':'sideCut';
+    }
+    if(f.mv==='sp') return f.wallCast?'block':t<4?'low':t<6?'rise':t<11?'punch':t<15?'cut':t<18?'rise':'ready';
+    if(f.mv==='p3'||f.mv==='up'||f.mv==='skill') {
+      const phase=t-(f.mv==='skill'?9:f.mv==='up'?5:6);
+      return phase< -3?'coilLow':phase<0?'low':phase<2?'rise':phase<7?'lift':phase<11?'upper':phase<15?'high':'ready';
+    }
+    if(f.mv==='sw') return t<5?'coilLow':t<7?'low':t<12?'sweep':t<17?'finish':'crouch';
+    if(f.mv==='jp'||f.mv==='jk') return t<3?'coil':t<5?'high':t<8?'cut':t<13?'finish':'jump';
+
+    if(f.mv==='ult') return t>=25?'ready':['coil','high','cut','finish','low','rise','lift','upper'][t%8];
+    if(f.mv==='evade') return f.spin?'throw':'dash';
+    if(!f.mv && !f.y && !f.duck && Math.abs(f.vx)>.8)
+      return f.blade>SHEATHE_FRAMES/2?'armedRun':'walk';
+    if(!f.mv && f.blade && !f.duck && !f.y)
+      return f.blade>SHEATHE_FRAMES/2?'lower':'insert';
+  } // dáng cần vẽ
   if (f.mv === 'skill') return f.c.id === 'tuan' ? 'upper' : f.t<10?'tw':'throw';
   if (f.mv === 'evade') return 'dash';
   if (f.down || (f.hp <= 0 && f.y === 0)) return 'ko'; if (f.fall || f.stun) return 'hurt'; if (f.bs) return 'block';
@@ -434,7 +547,7 @@ function bot(lv, rnd = Math.random) {
       const shot = w.pr.some(p => p.o === D && Math.abs(p.x - A.x) < 150), dmv = D.mv && MV[D.mv];
       const leap = [[2, { j:1, F:1 }], [20, {}]];
       if ((shot || (dmv && d < 125) || D.mv === 'ult') && rnd() < grd) q = dodge && shot && D.mv !== 'ult' ? leap : D.mv === 'ult' || !shot || rnd() < .6 ? [[D.mv === 'ult' ? 40 : 14, { d:1 }]] : leap;
-      else if (A.rage >= 100 && r < aggr * .6 && d < 200) q = [[2, { x:1 }], [10, {}]];
+      else if (A.rage >= 100 && (A.c.id!=='yasuo'||airborne(D)) && r < aggr * .6 && d < 200) q = [[2, { x:1 }], [10, {}]];
       else if (A.energy<25 && d>160) q = [[35,{}]];
       else if (readySkill(A,'skill') && d<230 && r<aggr*.4) q = [[2,{u:1,s:1}],[20,{}]];
       else if (A.y===0 && RUSH[A.c.id] && readySkill(A,'sp') && d<RUSH[A.c.id].range && r<aggr*.8) q = [[2,{d:1,s:1}],[20,{}]];

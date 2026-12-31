@@ -1,9 +1,10 @@
 # Meme đối kháng LAN
 
-18 nhân vật: 13 nhân vật nguồn và 5 nhân vật tạo từ ảnh người dùng bằng ImageGen. Hình/font lưu local; máy chủ Node.js hỗ trợ LAN và đường hầm công khai.
+19 nhân vật gồm Yasuo, 13 nhân vật nguồn và 5 nhân vật tạo từ ảnh người dùng bằng ImageGen. Hình/font lưu local; máy chủ Node.js hỗ trợ LAN và đường hầm công khai.
 
 | Nhân vật | U · 20 khí | S + U · 20 khí | W + U · 35 khí | I · đầy nộ |
 | --- | --- | --- | --- | --- |
+| Yasuo | Bão kiếm · trúng hai lần để tích lốc | Tường gió · chặn đạn thường 2,5 giây | Phong trảm · hất tung | Trăn trối · chỉ khi đối thủ bị hất tung |
 | Phú · kiếm tu | Hộ thể rồi phóng kiếm khí | Kính trảm · bước ngắn, chém nhanh | Ảnh độn, chém kiếm khí sau lưng | Cửu ảnh kiếm quyết: ba đợt, mỗi đợt ba kiếm ảnh |
 | Dương · kim hệ | Đại kim quang chưởng | Kim ấn hất · đứng tại chỗ, hất đối thủ đang nhảy | Ba kim ấn giáng từ trên cao | Hoàng kim pháp vực: ba sóng chấn bán kính 420 |
 | Tuấn · tử nguyệt | Nguyệt nhận tím bay nhanh | Cước áp sát · lướt tới đá văng | Thăng long kiếm khí chống trên không | Tam trảm phá không |
@@ -25,6 +26,37 @@ Nếu có nhiều card mạng/VPN, chọn IP đúng của card Wi-Fi/Ethernet tr
 
 Nếu không vào được từ thiết bị khác: cho phép Node.js trên mạng **Private** trong Windows Firewall (TCP 3000), tránh Wi-Fi khách có chế độ client/AP isolation. Khi IP máy chủ đổi, gửi lại link mới. Không cần Internet trong lúc chơi.
 
+## Hướng dẫn chơi Yasuo
+
+**Thử ngay trong chế độ Tập combo.** Chọn Yasuo, đứng sát bao cát, giữ W rồi nhấn U. Khi đối thủ vừa bị hất khỏi mặt đất, nhấn I để tung Trăn trối. Trong trận thường, bạn cần tích đủ 100 nộ trước khi dùng I.
+
+### Đọc dấu hiệu trên đầu Yasuo
+
+- **Thanh xanh dài** là giáp gió. Đi hoặc lướt để nạp. Khi đầy, giáp tự chặn một đòn thường hoặc kỹ năng, sau đó phải nạp lại. Tuyệt kỹ xuyên giáp.
+- **Hai vạch ngắn** báo đã tích đủ lốc. Đánh trúng bằng U hoặc L + U để nhận một vạch. Đòn hụt hoặc bị đỡ không tính. Sau 6 giây kể từ lần tích gần nhất, các vạch biến mất.
+
+### Chiêu thức
+
+| Phím | Khí | Cách dùng |
+| --- | ---: | --- |
+| J | 0 | Bấm từng nhịp khi đòn trước chạm mục tiêu. Nhát mở đầu luân phiên chém ngang và chéo lên. Nhát thứ ba hất tung. |
+| U | 20 | Bão kiếm đâm thẳng ở cự ly gần. Khi có hai vạch, U phóng lốc tầm xa và tiêu cả hai vạch dù lốc trượt. |
+| S + U | 20 | Giữ S rồi nhấn U để dựng Tường gió phía trước trong 2,5 giây. Tường chặn đạn thường, không chặn đòn cận chiến hay đạn tuyệt kỹ. |
+| L | 25 | Lướt xuyên đối thủ. Giữ hướng lùi để lướt về sau. Lướt đơn không gây sát thương. |
+| L + U | 45 | Nhấn cùng lúc hoặc nhấn U trong lúc lướt để chém xoáy. Khi đủ hai vạch, chiêu này hất tung quanh người thay vì phóng lốc. |
+| W + U | 35 | Phong trảm hất tung đối thủ ở gần trước mặt, không cần tích lốc. |
+| I | 0 | Trăn trối tiêu 100 nộ. Yasuo áp sát, chém bốn nhát trên không rồi đánh đối thủ xuống đất. Đối thủ tự nhảy lên không đủ điều kiện. |
+
+U và S + U dùng chung thời gian hồi khoảng 1,08 giây. L + U cần cả L và U sẵn sàng. W + U hồi riêng trong khoảng 2,67 giây. Sau mỗi đòn lẻ hoặc chuỗi đánh, Yasuo tự tra kiếm. Bạn có thể di chuyển hoặc đánh tiếp ngay.
+
+### Ba combo để tập
+
+1. **Cận chiến** — J → J → J → I. Nhấn I ngay khi nhát thứ ba hất đối thủ lên.
+2. **Bắt từ xa** — Đánh trúng hai lần U ở gần, lùi ra rồi dùng U lần ba. Chờ lốc chạm đối thủ mới bấm I.
+3. **Lướt xuyên** — Tích đủ hai vạch, giữ lại ít nhất 45 khí. Khi cả L và U đã hồi, dùng L + U xuyên qua mục tiêu rồi nhấn I lúc đối thủ đang bị hất tung.
+
+Trên điện thoại, kéo cần lên hoặc xuống rồi bấm **Kỹ năng** để dùng W + U hoặc S + U. Bấm **Lướt** rồi **Kỹ năng** để chém xoáy. Bấm **Nộ** để kết thúc combo. Khi chơi LAN, cả hai máy cần tải lại trang sau khi cập nhật.
+
 ## Điều khiển
 
 Năm nhân vật Phú, Dương, Tuấn, Anh Hiệp và Ninh có thêm **80 tư thế kỹ năng** (16 mỗi người), tạo bằng ImageGen từ bộ hình hiện có. Ba hàng đầu của các sheet `public/art/*-skills.webp` dành cho `U`, `W + U` và tuyệt kỹ `I`. Bộ hình gốc vẫn dùng cho đi lại, đòn thường và khi ảnh mới chưa tải xong.
@@ -42,7 +74,7 @@ Game dùng một bộ điều khiển kiểu *Bleach vs. Naruto*. **Khí** tự 
 | Lướt · 25 khí | L | Num 3 | Lướt |
 | Kỹ năng | U | Num 4 | Kỹ năng |
 | Kỹ năng nâng cao | W + U | ↑ + Num 4 | Cần lên + Kỹ năng |
-| Chiêu riêng của năm võ sĩ tự tạo | S + U | ↓ + Num 4 | Cần xuống + Kỹ năng |
+| Chiêu riêng theo nhân vật | S + U | ↓ + Num 4 | Cần xuống + Kỹ năng |
 | Tuyệt kỹ khi đầy nộ | I | Num 5 | Nộ |
 | Thoát combo khi trúng đòn · 40 khí | O | Num 6 | Thoát đòn |
 
