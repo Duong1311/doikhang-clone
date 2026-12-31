@@ -144,7 +144,7 @@ const sharp = m => { if (!m || m.big) return; m.big = new Image(); m.big.onload 
 /* ---------- Hình nhân vật ---------- */
 // Mỗi bộ hình 2048x2048 chiếm 16 MB khi mở ra, nên chỉ tải con nào sắp dùng. Mặt và hình ở trang chủ lấy từ ảnh nhỏ art/the.webp.
 const SRC = { tuan:['tuan', '#c3a6ff'], hiep:['hiep', '#ffbc85'], ninh:['ninh', '#9cffff'], duong:['duong', '#b7caff'], kinh:['anh-kinh', '#a9d4ff'], xanh:['mat-xanh', '#ffb27a'], do:['anh-do', '#9db8ff'], meo:['meo-choi', '#ffc9a8'], cam:['meo-cam', '#a9c4ff'], ca:['meo-ca', '#ffc4d6'], ly:['hai-ly', '#b9a8ff'], u:['meo-u', '#a9d4ff'], vang:['tho-vang', '#a8f0c0'], hong:['tho-hong', '#a9c4ff'], cho:['cho', '#ffc4d6'], gau:['gau', '#ffd9a8'], vit:['vit', '#ffe08a'], rach:['cho-rach', '#a9c4ff'] };
-const SH = {}, ALT = {}, WAIT = {}, THE = new Image(); THE.onload = () => thumbs(); THE.src = 'art/the.webp';
+const SH = {}, ALT = {}, WAIT = {}, RETRY = {}, THE = new Image(); THE.onload = () => thumbs(); THE.src = 'art/the.webp';
 const SKILLSH={}, SKILLWAIT={}, SKILLALT={};
 function needSkills(id) {
   if (!SKILL_COLORS[id] || SKILLSH[id] || SKILLWAIT[id]) return;
@@ -156,8 +156,9 @@ function needSkills(id) {
 function need(id) {
   needSkills(id); // tải bộ hình của một nhân vật, giữ tối đa bốn bộ
   if (id === 'rach' && !DOX.src) DOX.src = 'art/do-xom.webp';
-  if (SH[id] || WAIT[id]) return; const i = WAIT[id] = new Image();
-  i.onload = async () => { let b = i; try { b = await createImageBitmap(i); } catch {} SH[id] = b; delete WAIT[id]; const keep = cfg.c.map(k => CHARS[k]?.id); for (const k of Object.keys(SH)) if (Object.keys(SH).length > 4 && k !== id && !keep.includes(k)) { SH[k].close?.(); delete SH[k]; delete ALT[k]; delete SKILLSH[k]; delete SKILLALT[k]; } if (scr === 'select') cards(); };
+  if (SH[id] || WAIT[id] || performance.now() < (RETRY[id] || 0)) return; const i = WAIT[id] = new Image();
+  i.onload = async () => { let b = i; try { b = await createImageBitmap(i); } catch {} SH[id] = b; delete WAIT[id]; delete RETRY[id]; const keep = cfg.c.map(k => CHARS[k]?.id); for (const k of Object.keys(SH)) if (Object.keys(SH).length > 4 && k !== id && !keep.includes(k)) { SH[k].close?.(); delete SH[k]; delete ALT[k]; delete SKILLSH[k]; delete SKILLALT[k]; } if (scr === 'select') cards(); };
+  i.onerror = () => { delete WAIT[id]; RETRY[id] = performance.now() + 3000; };
   i.src = `art/${SRC[id][0]}.webp`;
 }
 function altOf(id, skills=false) { // bản đổi màu cho trận hai bên cùng nhân vật, chỉ tạo khi cần
@@ -185,7 +186,7 @@ for (const id of ['kinh', 'duong', 'tuan', 'hiep', 'ninh']) { const image = PORT
 const CELL = 156;
 function frame(id, p, t, walk) { const f = FR[id][p]; return Array.isArray(f) ? p === 'idle' ? f[t % 64 < 36 ? 0 : 1] : f[((Math.floor(walk) % f.length) + f.length) % f.length] : f; }
 function spr(g, id, n, x, y, face, o = {}) {
-  need(id); if (!SH[id]) return;
+  need(id); if (!SH[id]) { g.save(); g.translate(x, y); g.scale(face * (o.sx || 1), o.sy || 1); g.globalAlpha = o.a ?? 1; g.fillStyle = SRC[id]?.[1] || '#ffd21f'; g.strokeStyle = INK; g.lineWidth = 4; g.beginPath(); g.ellipse(0, -9, 25, 7, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(0, -111, 17, 19, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(-15, -91); g.lineTo(15, -91); g.lineTo(23, -46); g.lineTo(14, -43); g.lineTo(12, -10); g.lineTo(-12, -10); g.lineTo(-14, -43); g.lineTo(-23, -46); g.closePath(); g.fill(); g.stroke(); g.restore(); return; }
   const skills=n>=100&&!!SKILLSH[id]; if(n>=100)n=skills?n-100:FR[id].throw;
   const im=o.alt?altOf(id,skills):(skills?SKILLSH[id]:SH[id]), s=CELL*(o.s||1);
   g.save(); g.translate(x, y); g.scale(face * (o.sx || 1), o.sy || 1); if (o.rot) { g.translate(0, -55); g.rotate(o.rot); g.translate(0, 55); }
@@ -573,7 +574,7 @@ document.querySelectorAll('#btns button').forEach(b => { b.onpointerdown = e => 
 /* ---------- Nhịp chạy ---------- */
 let last = performance.now(), acc = 0;
 function pump() { const n = performance.now(); acc = Math.min(250, acc + n - last); last = n; while (acc >= 16.6) { acc -= 16.667; if (hold) continue; T++; netIn(); if (scr === 'fight' && w) { if (fin) fin.t++; else tick(); } netOut(); } }
-function loop() { requestAnimationFrame(loop); pump(); if (scr === 'fight') { if (vsT > 0 !== loop.vs) $('tools').classList.toggle('off', loop.vs = vsT > 0); draw(); if (w) { const on = w.f[cfg.side].rage >= 100; if (on !== loop.on) $('bX').classList.toggle('rdy', loop.on = on); } } else if (scr === 'select' && T % 8 < 2) cards(); }
+function loop() { requestAnimationFrame(loop); pump(); if (scr === 'fight') { if (vsT > 0 !== loop.vs) $('tools').classList.toggle('off', loop.vs = vsT > 0); if (acc < 16.667) draw(); if (w) { const on = w.f[cfg.side].rage >= 100; if (on !== loop.on) $('bX').classList.toggle('rdy', loop.on = on); } } else if (scr === 'select' && T % 8 < 2) cards(); }
 // Tab bị che thì trình duyệt ngừng vẽ; nhịp từ worker giữ trận online chạy tiếp cho đối thủ
 try { const wk = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),16)']))); wk.onmessage = () => { if (performance.now() - last > 40) pump(); }; } catch {}
 requestAnimationFrame(loop); hash(); connect(); thumbs();
