@@ -7,7 +7,7 @@ function cast(id,move='sp',block=false) {
   const w=world(CHARS.find(c=>c.id===id),CHARS[0],350);
   w.f[0].x=100;w.f[1].x=850;w.f[0].mv=move;w.f[0].t=0;
   const effects=new Set();
-  for(let frame=0;frame<210;frame++) {step(w,input(),{E:{},...(block?{r:1}:{})});for(const p of w.pr)if(p.effect)effects.add(p.effect);}
+  for(let frame=0;frame<210;frame++) {step(w,input(),{E:{},...(block?{d:1}:{})});for(const p of w.pr)if(p.effect)effects.add(p.effect);}
   return {w,effects:[...effects]};
 }
 test('all five spirit projectiles cause actual damage at 750 units on a mobile-sized arena',()=>{

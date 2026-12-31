@@ -2,13 +2,13 @@
 
 18 nhân vật: 13 nhân vật nguồn và 5 nhân vật tạo từ ảnh người dùng bằng ImageGen. Hình/font lưu local; máy chủ Node.js hỗ trợ LAN và đường hầm công khai.
 
-| Nhân vật | U · 20 khí | I · 35 khí | L · đầy nộ |
-| --- | --- | --- | --- |
-| Phú · kiếm tu | Hộ thể rồi phóng kiếm khí | Ảnh độn, chém kiếm khí sau lưng | Cửu ảnh kiếm quyết: ba đợt, mỗi đợt ba kiếm ảnh |
-| Dương · kim hệ | Đại kim quang chưởng | Ba kim ấn giáng từ trên cao | Hoàng kim pháp vực: ba sóng chấn bán kính 420 |
-| Tuấn · tử nguyệt | Nguyệt nhận tím bay nhanh | Thăng long kiếm khí chống trên không | Tam trảm phá không |
-| Anh Hiệp · thổ hệ | Cự linh thần chưởng, chậm và mạnh | Chấn địa phá thủ bán kính 330 | Hai đợt địa long, lan về cả hai phía |
-| Ninh · băng kiếm | Huyền băng phi kiếm | Lục mang kiếm trận tồn tại 3 giây | Thiên kiếm trường hồng, tầm 900 |
+| Nhân vật | U · 20 khí | S + U · 20 khí | W + U · 35 khí | I · đầy nộ |
+| --- | --- | --- | --- | --- |
+| Phú · kiếm tu | Hộ thể rồi phóng kiếm khí | Kính trảm · bước ngắn, chém nhanh | Ảnh độn, chém kiếm khí sau lưng | Cửu ảnh kiếm quyết: ba đợt, mỗi đợt ba kiếm ảnh |
+| Dương · kim hệ | Đại kim quang chưởng | Kim ấn hất · đứng tại chỗ, hất đối thủ đang nhảy | Ba kim ấn giáng từ trên cao | Hoàng kim pháp vực: ba sóng chấn bán kính 420 |
+| Tuấn · tử nguyệt | Nguyệt nhận tím bay nhanh | Cước áp sát · lướt tới đá văng | Thăng long kiếm khí chống trên không | Tam trảm phá không |
+| Anh Hiệp · thổ hệ | Cự linh thần chưởng, chậm và mạnh | Địa trảm · quét thấp, đỡ thấp hoặc nhảy né được | Chấn địa phá thủ bán kính 330 | Hai đợt địa long, lan về cả hai phía |
+| Ninh · băng kiếm | Huyền băng phi kiếm | Băng ti · kéo đối thủ lại gần | Lục mang kiếm trận tồn tại 3 giây | Thiên kiếm trường hồng, tầm 900 |
 
 Chưởng/kiếm khí thường bay khoảng 850–920 đơn vị tính từ điểm xuất chiêu; sát thương ở xa được mô phỏng thực. Hai phía có thể cách nhau tối đa 928 trên sàn rộng 1000. Camera tự thu xa để giữ cả hai người trong khung, kể cả trên điện thoại. Đỡ và lướt né vẫn dùng được; tia trường hồng có thể ngồi né. Đạn thường chạm nhau triệt tiêu, đạn tuyệt chiêu không bị đạn thường triệt tiêu.
 
@@ -27,37 +27,28 @@ Nếu không vào được từ thiết bị khác: cho phép Node.js trên mạ
 
 ## Điều khiển
 
-Năm nhân vật Phú, Dương, Tuấn, Anh Hiệp và Ninh có thêm **80 tư thế kỹ năng** (16 mỗi người), tạo bằng ImageGen từ bộ hình hiện có. Các sheet `public/art/*-skills.webp` chia 4×4: hàng 1 chiêu U, hàng 2 chiêu I, hàng 3 tuyệt chiêu L, hàng 4 tụ khí / né / đá trên không. Bộ hình gốc vẫn dùng cho đi lại, đòn thường và khi ảnh mới chưa tải xong.
+Năm nhân vật Phú, Dương, Tuấn, Anh Hiệp và Ninh có thêm **80 tư thế kỹ năng** (16 mỗi người), tạo bằng ImageGen từ bộ hình hiện có. Ba hàng đầu của các sheet `public/art/*-skills.webp` dành cho `U`, `W + U` và tuyệt kỹ `I`. Bộ hình gốc vẫn dùng cho đi lại, đòn thường và khi ảnh mới chưa tải xong.
 
 Hoạt ảnh chuyển pha theo khung mô phỏng. Phú có ánh kính và cổng tàn ảnh; Dương có kim ấn và vòng chấn vàng; Tuấn có cung cước tím; Anh Hiệp có mảnh đất đá và sóng mặt đất; Ninh có ấn lục giác, bẫy xoay và tia quang tử. Va chạm cũng dùng dấu riêng theo nhân vật. Hiệu ứng chỉ thuộc phần vẽ, không làm đổi sát thương hay đồng bộ LAN; tàn ảnh và các chuyển động trang trí giảm khi trình duyệt bật Reduce motion.
 
-Hệ thống đối kháng anime có thanh **Khí** riêng với thanh nộ. Kỹ năng U tốn 20 khí, hồi 65 bước; I tốn 35 khí, hồi 160 bước (60 bước/giây, tạm dừng khi hitstop). Khí tự hồi chậm; giữ H đứng yên tụ nhanh, vẫn bị tấn công bình thường.
+Game dùng một bộ điều khiển kiểu *Bleach vs. Naruto*. **Khí** tự hồi và tách riêng với thanh nộ. `U` và `S + U` chung giá 20 khí và cùng hồi sau 65 bước. `W + U` tốn 35 khí, hồi sau 160 bước. Mô phỏng chạy 60 bước mỗi giây và tạm dừng khi khựng hình vì đòn trúng.
 
-| Hành động mới | Người 1 / LAN | Người 2 cùng bàn phím |
-| --- | --- | --- |
-| Chiêu riêng trực tiếp | U (hoặc ↓ → J) | Numpad 4 / Delete |
-| Kỹ năng nâng cao | I | Numpad 5 / End |
-| Lướt né theo hướng tiến/lùi | O (giữ hướng lùi để lướt lùi) | Numpad 6 / PageDown |
-| Dịch chuyển tức thời | P | Numpad 7 / Insert |
-| Tụ khí (giữ) | H | Numpad 0 / Home |
-| Nhảy kép | Nhấn W, thả rồi nhấn W lần nữa | ↑ hai lần |
+| Hành động | Người 1 / LAN | Người 2 cùng bàn phím | Cảm ứng |
+| --- | --- | --- | --- |
+| Di chuyển trái / phải | A / D | ← / → | Kéo cần trái / phải |
+| Đỡ phía trước | Giữ S | Giữ ↓ | Kéo cần xuống |
+| Đánh thường | J | Num 1 | Đánh |
+| Nhảy / nhảy kép | K / nhấn K hai lần | Num 2 / nhấn hai lần | Nhảy / nhấn hai lần |
+| Lướt · 25 khí | L | Num 3 | Lướt |
+| Kỹ năng | U | Num 4 | Kỹ năng |
+| Kỹ năng nâng cao | W + U | ↑ + Num 4 | Cần lên + Kỹ năng |
+| Chiêu riêng của năm võ sĩ tự tạo | S + U | ↓ + Num 4 | Cần xuống + Kỹ năng |
+| Tuyệt kỹ khi đầy nộ | I | Num 5 | Nộ |
+| Thoát combo khi trúng đòn · 40 khí | O | Num 6 | Thoát đòn |
 
-O tốn 25 khí khi bình thường; lúc đang trúng đòn có thể dùng để thoát combo với 40 khí, hồi lâu hơn. Không thoát được khi đã nằm sàn hoặc bị KO.
+`W + J` hất tung, `S + J` quét thấp. Khi đòn hất đã trúng, nhấn `K` để nhảy đuổi, rồi nối `J` → `U` trên không. Với năm võ sĩ tự tạo, thử **J → J → S + U** khi hai đòn đầu đã trúng. Nếu đòn hụt hoặc bị đỡ, phải thu thế xong mới ra nhánh chiêu.
 
-**Dịch chuyển P** dùng được cho cả 18 nhân vật, tốn 35 khí, hồi 180 bước (khoảng 3 giây hoạt động). Nhấn P để dịch 240 đơn vị về phía đối thủ; giữ hướng lùi + P để dịch lùi; giữ hướng tiến + P để xuất hiện sau lưng đối thủ. Gần mép sàn, game chọn vị trí hợp lệ, không chồng lên đối thủ. Dùng được trên không, có bảo hộ ngắn rồi thu thế; không dùng trong lúc choáng, nằm sàn, đang đỡ hay đang tung tuyệt chiêu. Không gây sát thương trực tiếp. Điện thoại có nút **Dịch** cạnh nút Nộ, HUD hiển thị hồi chiêu P. Hiệu ứng cổng linh lực ở cả nơi đi và nơi đến. Cả hai máy cần Ctrl+F5 vì gói phím LAN đã được cập nhật.
-
-Kỹ năng I: Phú ảnh độn và phóng kiếm trảm; Dương gọi ba kim ấn; Tuấn phóng kiếm khí thăng long; Anh Hiệp chấn địa phá thủ tầm 330 (nhảy né được); Ninh đặt lục mang kiếm trận.
-
-Combo gợi ý: **J → J → U / I** để hủy đòn thường sang kỹ năng; **S+J → W ngay khi đòn trúng → J → K** để hất tung, nhảy đuổi (10 khí) và nối trên không. Đòn hụt không nhảy đuổi được. Nhấn J/K đúng nhịp sau khi đòn trước trúng, không giữ một phím liên tục.
-
-Điện thoại có nút Chiêu 1, Chiêu 2, Né và Tụ khí; nhả rồi đẩy cần lên lần nữa để nhảy kép. Mỗi bên thấy Khí và thời gian hồi U/I/O ngay trên thanh nộ. Cả hai máy phải Ctrl+F5 sau cập nhật giao thức phím.
-
-| Hành động | Người 1 / LAN | Người 2 cùng bàn phím |
-| --- | --- | --- |
-| Di chuyển / nhảy / ngồi | A D / W / S | ← → / ↑ / ↓ |
-| Đấm / đá / nộ | J / K / L | , / . / / hoặc Numpad 1 / 2 / 3 |
-
-Đỡ bằng cách giữ hướng lùi. Combo và chiêu riêng có bảng hướng dẫn trong game. Điện thoại hiện cần gạt và nút cảm ứng.
+Hai máy chơi LAN cần tải lại trang sau khi cập nhật bộ điều khiển.
 
 ## Chạy bằng terminal
 

@@ -1,15 +1,18 @@
 'use strict';
 // Animation follows simulation frames; visuals never change the combat state.
 const SKILL_COLORS = {kinh:'#b9c9ff',duong:'#ffd45d',tuan:'#be9bff',hiep:'#ffad67',ninh:'#7befff'};
-function skillFrame(f,time=0) {
+function skillFrame(f) {
   if (!SKILL_COLORS[f.c.id] || f.hp<=0 || f.down || f.stun || f.fall || f.bs) return null;
   const t=f.t, id=f.c.id;
-  if (f.mv==='evade'||f.mv==='blink') return 14;
-  if (!f.mv && f.inp.g && f.y===0) return 12 + (Math.floor(time/12)%2);
+  if (f.mv==='evade') return 14;
   if (f.mv==='jk') return 15;
   if (f.mv==='sp') {
     if(id==='kinh') return t<4?0:t<8?1:t<12?2:t<=20?3:1;
     const timing={kinh:[4,20,27],duong:[10,16,25],tuan:[6,10,18],hiep:[12,18,24],ninh:[5,10,21]}[id];
+    return t<timing[0]?0:t<timing[1]?1:t<timing[2]?2:3;
+  }
+  if (f.mv?.endsWith('Rush')) {
+    const timing={kinh:[3,6,11],duong:[7,11,15],tuan:[5,10,14],hiep:[10,15,21],ninh:[5,9,15]}[id];
     return t<timing[0]?0:t<timing[1]?1:t<timing[2]?2:3;
   }
   if (f.mv==='skill') {
@@ -29,8 +32,7 @@ function skillFrame(f,time=0) {
 function skillVfx(g,f,x,ground,time,reduced=false) {
   const color=SKILL_COLORS[f.c.id];
   if (!color || f.hp<=0 || f.down || f.stun || f.fall) return;
-  const active=['sp','skill','ult','evade'].includes(f.mv), charge=!f.mv&&f.inp.g&&f.y===0;
-  if (!active&&!charge) return;
+  if (!['sp','skill','ult','evade'].includes(f.mv) && !f.mv?.endsWith('Rush')) return;
   const t=f.t, id=f.c.id, y=ground+f.y-65, clock=reduced?0:time;
   g.save();g.translate(x,y);g.scale(f.face,1);g.strokeStyle=color;g.fillStyle=color;g.lineWidth=2;
   const ring=(cx,cy,rx,ry,alpha=.7)=>{g.globalAlpha=alpha;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);g.stroke();};
@@ -38,34 +40,38 @@ function skillVfx(g,f,x,ground,time,reduced=false) {
     g.globalAlpha=.8;g.beginPath();for(let i=0;i<=6;i++){const a=i*Math.PI/3+rotation;g.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);}g.stroke();
     ring(cx,cy,r*.65,r*.65,.45);
   };
-  if(charge || f.mv==='ult') {g.globalAlpha=.6;spiritSeal(g,0,60,f.mv==='ult'?75:45,clock);}
-  if(charge) {
-    ring(0,58,38+(clock%20),10+(clock%20)*.25,.5);
-    for(let i=0;i<6;i++){const q=(clock*2+i*17)%100;g.globalAlpha=1-q/100;g.fillRect((i%2?1:-1)*(20+i*4),55-q,2,9);}
-  } else if(f.mv==='evade') {
+  if(f.mv==='ult') {g.globalAlpha=.6;spiritSeal(g,0,60,75,clock);}
+  if(f.mv==='evade') {
     for(let i=0;i<4;i++){g.globalAlpha=.6/(i+1);g.fillRect(-35-i*20,-25+i*12,30,2);}
   } else if(id==='kinh') {
     if(f.mv==='sp') {
       g.globalAlpha=.9;g.beginPath();g.moveTo(3,-38);g.lineTo(30,-45);g.moveTo(17,-54);g.lineTo(17,-29);g.stroke();
       if(t>=4&&t<=20){g.globalAlpha=.45;g.beginPath();g.arc(30,0,48,-1.5,1.5);g.stroke();}
+    } else if(f.mv==='kinhRush') {
+      if(t<=11){g.globalAlpha=.85;g.beginPath();g.moveTo(8,-38);g.lineTo(44,-45);g.moveTo(20,-53);g.lineTo(20,-24);g.stroke();
+        if(t>=6&&t<=10){g.lineWidth=3;g.globalAlpha=.65;g.beginPath();g.moveTo(24,-38);g.lineTo(68,-54);g.stroke();}}
     } else if(f.mv==='skill') {ring(0,0,30,70);ring(-42,0,20,54,.3);}
     else if(t>=18&&t<=36){for(let i=0;i<5;i++){g.globalAlpha=.7-i*.12;g.fillRect(-30-i*20,-30+i*12,45,3);}}
   } else if(id==='duong') {
-    if(f.mv==='skill') {rune(0,-88,27,clock*.025);g.globalAlpha=.3;g.fillRect(-18,-150,36,65);}
+    if(f.mv==='duongRush') {if(t>=7&&t<=15){rune(0,-108,20,clock*.025);ring(0,-108,34,12,.8);}}
+    else if(f.mv==='skill') {rune(0,-88,27,clock*.025);g.globalAlpha=.3;g.fillRect(-18,-150,36,65);}
     else if(f.mv==='ult'&&t>=26){const q=reduced?8:(t-26)%18;rune(0,50,45+q*20,0);ring(0,56,45+q*22,13+q*4,.8-q*.035);}
     else if(t>=10){ring(40,-8,18,23);rune(44,-8,12,clock*.04);}
   } else if(id==='tuan') {
-    g.globalAlpha=.7;g.lineWidth=5;g.beginPath();
-    if(f.mv==='skill'){g.arc(5,10,65,-Math.PI,0);g.stroke();}
-    else{g.arc(25,-5,55,-1.3,.9);g.stroke();g.lineWidth=2;g.beginPath();g.arc(25,-5,68,-1.1,.7);g.stroke();}
+    if(f.mv!=='tuanRush'||t<=15){g.globalAlpha=.7;g.lineWidth=5;g.beginPath();
+      if(f.mv==='skill'){g.arc(5,10,65,-Math.PI,0);g.stroke();}
+      else{g.arc(25,-5,55,-1.3,.9);g.stroke();g.lineWidth=2;g.beginPath();g.arc(25,-5,68,-1.1,.7);g.stroke();}}
   } else if(id==='hiep') {
-    if(f.mv==='skill'&&t>=18||f.mv==='ult'&&t>=26){
+    if(f.mv==='hiepRush'){
+      if(t>=16&&t<=19){const q=t-16;ring(44,57,25+q*15,5+q*1.3,.75);for(let i=0;i<4;i++){g.globalAlpha=.65;g.fillRect(35+i*13,48-(i%2)*5,5,10);}}
+    } else if(f.mv==='skill'&&t>=18||f.mv==='ult'&&t>=26){
       const q=reduced?8:(f.mv==='skill'?t-18:(t-26)%32);
       ring(0,62,f.mv==='skill'&&t>=20?330+(t-20)*2:38+q*7,f.mv==='skill'&&t>=20?65:9+q,.8-Math.min(.7,q*.025));
       for(let i=0;i<7;i++){g.globalAlpha=.65;const rx=(i-3)*22,ry=58-Math.sin((q+i)*.3)*15;g.beginPath();g.moveTo(rx,ry);g.lineTo(rx+8,ry-12);g.lineTo(rx+16,ry);g.closePath();g.fill();}
     } else if(t>=14){g.globalAlpha=.8;g.lineWidth=4;g.beginPath();g.arc(45,5,28,-1.4,1.4);g.stroke();}
   } else if(id==='ninh') {
     if(f.mv==='skill'){rune(50,55,20+(clock%10)*.4,clock*.025);}
+    else if(f.mv==='ninhRush'){if(t>=8&&t<=14){rune(38,-8,16+Math.min(t-8,6)*.8,clock*.06);ring(38,-8,26,10,.5);}}
     else if(f.mv==='ult'){rune(45,-5,t<24?15+t*.6:32,-clock*.04);rune(45,-5,20,clock*.04);}
     else if(t>=5){rune(40,-8,13+Math.min(t,14)*.6,clock*.06);}
   }
@@ -145,15 +151,4 @@ function impactVfx(g,p,x,y) {
   }
   g.restore();
 }
-function teleportVfx(g,f,offset,ground,reduced=false) {
-  if(f.mv!=='blink'||!f.blinkFrom||f.hp<=0) return;
-  const progress=Math.min(1,f.t/14),color=SKILL_COLORS[f.c.id]||'#c6b6ff';
-  g.save();g.strokeStyle=color;g.fillStyle=color;g.lineWidth=3;
-  for(const [x,y,depart] of [[f.blinkFrom.x,f.blinkFrom.y,true],[f.x,f.y,false]]) {
-    const radius=reduced?30:depart?28+progress*40:58-progress*22;
-    g.globalAlpha=(1-progress)*(depart?.5:.9);g.beginPath();g.ellipse(x+offset,ground+y-60,radius*.5,radius,0,0,Math.PI*2);g.stroke();
-    for(let i=0;i<6;i++){const a=i*Math.PI/3+(reduced?0:progress*2),dx=Math.cos(a)*radius,dy=Math.sin(a)*radius;g.fillRect(x+offset+dx-2,ground+y-60+dy-2,4,4);}
-  }
-  g.restore();
-}
-if(typeof module!=='undefined') module.exports={teleportVfx,spiritBeam,combatZoom,skillFrame,skillVfx,projectileVfx,impactVfx};
+if(typeof module!=='undefined') module.exports={spiritBeam,combatZoom,skillFrame,skillVfx,projectileVfx,impactVfx};

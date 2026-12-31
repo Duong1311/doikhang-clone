@@ -178,8 +178,8 @@ test('LAN: static files, protocol validation, room lifecycle and two game client
   // Exercise the actual fast channel and rollback after deliberately different input.
   for (let frame = 0; frame < 180; frame++) {
     for (const c of [a, b]) {
-      const special = ({50:'c',90:'s',125:'t',145:'v',160:'g'})[frame];
-      c.rb.advance(special ? { [special]:1, E:{[special]:1} } : frame < 40 ? (c.context.me ? { l: 1 } : { r: 1 }) : { p: 1, E: frame % 18 === 0 ? { p: 1 } : {} });
+      const special = ({50:{u:1,s:1},90:{d:1,s:1},125:{j:1},145:{v:1},160:{o:1}})[frame];
+      c.rb.advance(special ? { ...special, E:special } : frame < 40 ? (c.context.me ? { l: 1 } : { r: 1 }) : { p: 1, E: frame % 18 === 0 ? { p: 1 } : {} });
       c.lobby.emit(c.rb.packet());
     }
     // Match packets are on the joined channel; consume events through the real lobby callback.
