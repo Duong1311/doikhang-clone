@@ -1,6 +1,6 @@
 // Chơi online, không đụng DOM. Gói phím đi hai đường: emit (nhanh, có thể rơi hoặc bị cấm) và presence (chậm hơn, luôn tới).
 // Gói nào cũng chứa mọi phím chưa được xác nhận nên mất gói không sao.
-const CONTROL_VERSION = 'bleach-controls-v1', BIT = 'lrudpjvsxo', INPUT_MASK = (1 << BIT.length) - 1;
+const CONTROL_VERSION = 'bleach-controls-v2', BIT = 'lrudpjvsxo', INPUT_MASK = (1 << BIT.length) - 1;
 const enc = o => { let b = 0; for (let i = 0; i < BIT.length; i++) { if (o[BIT[i]]) b |= 1 << i; if (o.E?.[BIT[i]]) b |= 1 << (i + BIT.length); } return b; };
 const dec = b => { const o = { E:{} }; for (let i = 0; i < BIT.length; i++) { if (b >> i & 1) o[BIT[i]] = 1; if (b >> (i + BIT.length) & 1) o.E[BIT[i]] = 1; } return o; };
 
@@ -20,7 +20,7 @@ function rollback(w, me, onEvent = () => {}, delay = 3, max = 26) {
     get final() { return w.over && overF < have(); },
     get end() { return saves[overF + 1] || w; }, // trạng thái ngay lúc hết hiệp, giống nhau ở hai máy
     ready() { if (g.final) return true; if (f - have() >= max) return false; if (++skip > 7 && (ladv - radv) / 2 > 1) { skip = 0; ladv--; return false; } return true; }, // chạy nhanh hơn đối thủ thì nhường một khung
-    advance(o) { inp[me].push(enc(o)); sim(); for (let i = Math.min(f, have()) - 60; i >= 0 && saves[i]; i--) saves[i] = undefined; },
+    advance(o) { inp[me].push(enc(o)); sim(); for (let i = Math.min(f, have()) - 60; i >= 0 && saves[i]; i--) if (i !== overF + 1) saves[i] = undefined; },
     packet() { const n = Math.min(have(), f), c = n - n % 30; if (saves[c] && !sums[c]) { const s = saves[c]; sums[c] = [s.t, ...s.f.flatMap(q => [q.x, q.y, q.hp, q.rage, q.t, q.energy, q.cd.sp, q.cd.skill, q.cd.evade, q.jumps])].reduce((h, v) => (Math.imul(h, 31) + Math.round(v * 1000)) | 0, 7); }
       return { f:acked, i:inp[me].slice(acked, acked + 240), a:have(), d:ladv, c:sums[c] ? [c, sums[c]] : null }; },
     receive(p) {
@@ -36,8 +36,8 @@ function rollback(w, me, onEvent = () => {}, delay = 3, max = 26) {
 
 /* Sảnh: ghép trận và phòng bạn bè. room là phòng chung của trang, pull() được gọi đều đặn. */
 function lobby(room, nick, on) {
-  let l = null, op = null, chan = null, prop = 0, lost = 0, off = 0, sure = 0, pend = null, emOk = typeof room.emit === 'function'; const mute = new Map();
-  const hear = r => r.on?.('i', m => { if (m && !m.sameTab && m.peer === op) on('pkt', m.data); }, () => {}); hear(room);
+  let l = null, op = null, chan = null, prop = 0, lost = 0, off = 0, sure = 0, pend = null; const mute = new Map();
+  const hear = r => r.on?.('i', m => { if (m && !m.sameTab && m.peer === op) on('pkt', m.data); }); hear(room);
   const peers = () => room.peers().filter(p => p.kind === 'viewer'), meP = () => peers().find(p => p.sameTab)?.peer, L = p => p.presence?.l && typeof p.presence.l === 'object' ? p.presence.l : {};
   const put = q => { l = q && { ...q, n:nick() }; room.presence({ l }).catch(() => {}); }, ord = (a, b) => a.t - b.t || (a.id < b.id ? -1 : 1);
   const leave = () => { chan?.leave?.().catch?.(() => {}); chan = null; op = null; room.presence({ g:null }).catch(() => {}); };
@@ -49,7 +49,7 @@ function lobby(room, nick, on) {
   const api = {
     get state() { return l?.s || 'idle'; }, get code() { return l?.rm; }, count:() => peers().length, opp:() => op,
     find() { leave(); mute.clear(); put({ s:'find', t:Date.now(), to:null }); }, room(rm) { leave(); put({ s:'room', t:Date.now(), rm }); }, stop() { leave(); put(null); },
-    get canEmit() { return emOk; }, emit(d) { (chan || room).emit('i', d).catch(e => { if (e?.code === 'not_permitted') emOk = false; }); },
+    emit(d) { (chan || room).emit('i', d).catch(() => {}); },
     send(g) { (chan || room).presence({ g }).catch(() => {}); if (chan && room.peers().find(p => p.sameTab)?.presence?.g) room.presence({ g:null }).catch(() => {}); },
     read() { const a = chan?.peers().find(p => p.peer === op)?.presence?.g, b = room.peers().find(p => p.peer === op)?.presence?.g; return a && b ? (b.k > a.k ? b : a) : a || b || null; },
     pull(now = Date.now()) {

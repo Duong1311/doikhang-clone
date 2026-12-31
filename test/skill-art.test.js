@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {spiritBeam,combatZoom,skillFrame,skillVfx,projectileVfx,impactVfx}=require('../public/skill-art');
+const {combatZoom,skillFrame,skillVfx,projectileVfx,impactVfx}=require('../public/skill-art');
 const {CHARS,world}=require('../public/sim');
 
 test('new sprite phases stay inside the sixteen cells and follow active skill timings',()=>{
@@ -33,10 +33,8 @@ test('skill and projectile effects use valid canvas geometry and never mutate si
       f.mv=mv;f.t=t;f.face=t%2?1:-1;
       const before=JSON.stringify(f);
       skillVfx(context,f,400,300,t,reduced);
-      for(const vy of [0,9])projectileVfx(context,{k:'orb',o:f,r:15,vx:0,vy,color:'#fff'},400,230,t,reduced);
-      for(const effect of ['sword','palm','crescent','wave','seal','lotus']) assert.equal(projectileVfx(context,{k:'orb',effect,o:f,r:25,vx:f.face*8,vy:0,color:'#fff'},400,230,t,reduced),true);
+      for(const effect of ['sword','palm','crescent','wave','seal','lotus']) projectileVfx(context,{k:'orb',effect,o:f,r:25,vx:f.face*8,vy:0,color:'#fff'},400,230,t,reduced);
       impactVfx(context,{id:c.id,t:t%20,life:22,big:1},400,230);
-      spiritBeam(context,f,400,230,t,reduced);
       assert.equal(JSON.stringify(f),before);assert.equal(depth,0);
     }
   }

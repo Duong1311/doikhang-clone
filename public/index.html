@@ -21,7 +21,6 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}button:dis
 .in{max-width:1180px;margin:0 auto;padding:0 20px}
 /* trang chủ */
 nav{position:absolute;inset:0 0 auto;z-index:3;display:flex;align-items:center;gap:22px;padding:12px 20px;font-weight:700}nav a{text-decoration:none;padding:10px 0}nav a:hover{color:var(--y)}nav span{flex:1}
-nav claude-people,nav claude-share{--claude-color:#fff8e4;--claude-background:rgba(26,15,13,.7)}
 #hero{position:relative;min-height:min(100svh,900px);background:linear-gradient(rgba(12,14,40,.35),transparent 30%,transparent 60%,rgba(12,14,40,.6)),url(art/bia.webp) center 78%/cover;overflow:hidden;display:grid;justify-items:center;align-content:space-between;padding:84px 20px 34px;border-bottom:8px solid var(--ink)}
 #hero h1{font-size:clamp(46px,10.4vw,136px);text-align:center;color:var(--y);-webkit-text-stroke:clamp(12px,1.9vw,24px) var(--dk);paint-order:stroke fill;transform:rotate(-3deg);line-height:1.02;position:relative;z-index:1}
 #hero img{position:absolute;bottom:3%;height:56%;filter:drop-shadow(0 14px 0 rgba(10,8,20,.45))}#hero .l{right:calc(50% + 150px)}#hero .r{left:calc(50% + 170px);transform:scaleX(-1);height:60%}
@@ -168,7 +167,7 @@ const FR = {
   kinh:{ idle:[0,1], walk:[2,3], jump:4, crouch:5, pw:6, punch:7, pf:6, kick:8, sweep:9, upper:10, tw:6, throw:15, block:11, hurt:12, ko:13, win:14, breath:0, ult:15, dash:2, slap:15 },
   xanh:{ idle:[0, 1], walk:[2, 0, 3, 0], jump:4, crouch:16, pw:5, punch:6, pf:7, kick:17, sweep:18, upper:19, tw:8, throw:9, block:10, hurt:11, ko:14, win:15, breath:12, ult:13, dash:2 },
   do:{ idle:[0, 1], walk:[2, 3], jump:4, crouch:5, pw:6, punch:7, pf:6, kick:8, sweep:9, upper:11, tw:6, throw:10, block:12, hurt:13, ko:14, win:15, breath:11, ult:11, dash:2 },
-  meo:{ idle:[0, 1], walk:[2, 3], jump:4, crouch:5, pw:6, punch:7, pf:6, kick:8, sweep:9, upper:12, tw:11, throw:11, block:13, hurt:14, ko:15, win:11, breath:11, ult:11, dash:2, pounce:10, meme:11, slap:12 },
+  meo:{ idle:[0, 1], walk:[2, 3], jump:4, crouch:5, pw:6, punch:7, pf:6, kick:8, sweep:9, upper:12, tw:11, throw:11, block:13, hurt:14, ko:15, win:11, breath:11, ult:11, dash:2, meme:11, slap:12 },
   cam:{ idle:[0, 1], walk:[2, 3], jump:4, crouch:5, pw:6, punch:7, pf:0, kick:12, sweep:13, upper:9, tw:6, throw:8, block:5, hurt:14, ko:15, win:9, breath:0, ult:0, dash:3, duck:5, wind:6, hookR:8, hookL:10, hay:11 },
   ca:{ idle:[0, 1], walk:[2, 0], jump:4, crouch:5, pw:6, punch:7, pf:0, kick:8, sweep:9, upper:10, tw:6, throw:7, block:11, hurt:12, ko:13, win:14, breath:15, ult:15, dash:2 },
   ly:{ idle:[0, 1], walk:[2, 3], jump:4, crouch:5, pw:6, punch:7, pf:0, kick:8, sweep:9, upper:10, tw:6, throw:15, block:11, hurt:12, ko:13, win:14, breath:0, ult:14, dash:2 },
@@ -196,7 +195,6 @@ function spr(g, id, n, x, y, face, o = {}) {
 /* ---------- Hiệu ứng âm thanh ---------- */
 let ac = null, muted = store.get('mute', false);
 const wake = () => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); ac.resume().catch(() => {}); } catch {} };
-function tone(a, b, d, v = .1, at = 0) { if (!at) noise(Math.min(d, .12), 1200, Math.min(v, .08)); }
 function noise(d, f, v = .3) { if (!ac || muted) return; const n = ac.sampleRate * d | 0, b = ac.createBuffer(1, n, ac.sampleRate), a = b.getChannelData(0); let h = 0; for (let i = 0; i < n; i++) { if (i % 5 === 0) h = Math.random() * 2 - 1; a[i] = h * (1 - i / n) ** 2; } const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; q.type = 'lowpass'; q.frequency.value = f; g.gain.value = v; s.connect(q).connect(g).connect(ac.destination); s.start(); }
 
 /* ---------- Trạng thái ---------- */
@@ -206,7 +204,7 @@ let W = 640, H = 360, R = 1, scr = 'home', T = 0, w = null, bots = [null, null],
 const mePick = () => { const k = store.get('me', 0) | 0; return k >= 0 && k < CHARS.length ? k : 0; }; // meme chọn lần trước
 let cfg = { kind:'bot', side:0, c:[mePick(), mePick() ? 0 : 1], m:store.get('map', 0) % 5 | 0, map:0, names:['', ''] };
 const edge = [{}, {}], inp = [{}, {}], lat = [{}, {}], amb = [];
-const QUOTE = [['Mệt rồi đó, lần sau đừng rủ.', 'Gạch nhà còn cả đống, đánh tiếp không?', 'Khóc miếng thôi mà cũng thắng.'], ['Xin chào. Xin vĩnh biệt.', 'Cả làng gửi lời hỏi thăm nha.', 'Mặt vẫn tươi, đánh tiếp đê.'], ['Chói quá mở mắt không nổi hả?', 'Đấm nữa đi, mặt dày chấp hết.', 'Hả? Xong rồi đó hả?'], ['Bảy cú vào mỏ, đếm đủ chưa?', 'Về tập né đi rồi ra đây.', 'Mèo cam không đùa đâu nha.'], ['Chạy đâu cho thoát bàn tay này.', 'Cá tươi mới vớt, ăn ngon không?', 'Quay xong chóng mặt ghê á.'], ['Thôi xin đấy, tầm này ai đánh lại.', 'Tiền đè hơi nặng, thông cảm nha.', 'Từ chối nhận kèo thua.'], ['Ú chứ không có yếu đâu nha.', 'Làm miếng bánh cá cho đỡ quê.', 'Lăn xong mệt quá, nghỉ ăn cơm.'], ['YAHAAA! Chạy đâu cho thoát!', 'Xe tải mất phanh, không chịu trách nhiệm.', 'Unaaa! Làm kèo nữa đi!'], ['Ừ. Thắng rồi đó.', 'Mới chỉ tay sương sương thôi mà.', 'Đứng im nhìn hào quang nè.'], ['Gâu. Đứt phanh rồi né ra!', 'Nhìn hai hướng vẫn cắn trúng nha.', 'Mới đớp nhẹ một cái thôi á.'], ['Vả phát cho tỉnh ngủ.', 'Đánh thế này chán chả buồn khịa.', 'Còn mặt bên kia, đưa đây vả nốt.'], ['Dao bén ghê, thử miếng nữa không?', 'Chém gió thôi mà cũng xỉu.', 'Quạc. Ai kế tiếp?'], ['Áo rách chứ tay không rách.', 'Cho xin 5 nghìn đi xe ôm về.', 'Giả nghèo thôi, nhà mặt phố.']];
+const QUOTE = [['Mệt rồi đó, lần sau đừng rủ.', 'Gạch nhà còn cả đống, đánh tiếp không?', 'Khóc miếng thôi mà cũng thắng.'], ['Xin chào. Xin vĩnh biệt.', 'Cả làng gửi lời hỏi thăm nha.', 'Mặt vẫn tươi, đánh tiếp đê.'], ['Chói quá mở mắt không nổi hả?', 'Đấm nữa đi, mặt dày chấp hết.', 'Hả? Xong rồi đó hả?'], ['Bảy cú vào mỏ, đếm đủ chưa?', 'Về tập né đi rồi ra đây.', 'Mèo cam không đùa đâu nha.'], ['Chạy đâu cho thoát bàn tay này.', 'Cá tươi mới vớt, ăn ngon không?', 'Quay xong chóng mặt ghê á.'], ['Thôi xin đấy, tầm này ai đánh lại.', 'Tiền đè hơi nặng, thông cảm nha.', 'Từ chối nhận kèo thua.'], ['Ú chứ không có yếu đâu nha.', 'Làm miếng bánh cá cho đỡ quê.', 'Lăn xong mệt quá, nghỉ ăn cơm.'], ['YAHAAA! Chạy đâu cho thoát!', 'Xe tải mất phanh, không chịu trách nhiệm.', 'Unaaa! Làm kèo nữa đi!'], ['Ừ. Thắng rồi đó.', 'Mới chỉ tay sương sương thôi mà.', 'Đứng im nhìn hào quang nè.'], ['Gâu. Đứt phanh rồi né ra!', 'Nhìn hai hướng vẫn cắn trúng nha.', 'Mới đớp nhẹ một cái thôi á.'], ['Vả phát cho tỉnh ngủ.', 'Đánh thế này chán chả buồn khịa.', 'Còn mặt bên kia, đưa đây vả nốt.'], ['Dao bén ghê, thử miếng nữa không?', 'Chém gió thôi mà cũng xỉu.', 'Quạc. Ai kế tiếp?'], ['Áo rách chứ tay không rách.', 'Cho xin 5 nghìn đi xe ôm về.', 'Giả nghèo thôi, nhà mặt phố.'], ['Kiếm còn chưa rút hết đâu.', 'Chín kiếm ảnh, đỡ được mấy cái?', 'Nhìn bóng mà đánh thì thua là phải.'], ['Một chưởng vàng, khỏi thối lại.', 'Kim ấn đóng rồi, miễn khiếu nại.', 'Pháp vực của ta, luật của ta.'], ['Nhanh quá không kịp thấy hả?', 'Ba trảm là đủ, khỏi trảm thứ tư.', 'Trăng tím lên rồi, về ngủ đi.'], ['Đất còn rung, đứng dậy từ từ thôi.', 'Chậm mà chắc, chắc là thắng.', 'Một chưởng này nhẹ tay lắm rồi đó.'], ['Lạnh chưa? Mặc thêm áo vào.', 'Kiếm trận bày sẵn, tự bước vào chi.', 'Đóng băng kèo này nha.']];
 const DIRECTIONAL_GUIDE = {
   kinh:'Kính trảm · bước ngắn, chém nhanh',
   duong:'Kim ấn hất · đón đối thủ đang nhảy',
@@ -231,16 +229,16 @@ const nick = () => ($('nick').value.trim() || 'Báo thủ').slice(0, 14);
 
 /* ---------- Online ---------- */
 let slip = [0, 0], room, lob = null, rb = null, net = null, stall = 0, seq = 0, want = null, since = 0, wmode = '';
-const newSel = (n, p) => ({ n, rdy:0, rnd:Math.random() * 1000 | 0, v:350, prev:p || null, em:0, emSeen:-999, tok:4, sentAt:0, dl:3, pdl:3, rtt:net?.rtt, ow:net?.ow });
+const newSel = (n, p) => ({ n, rdy:0, rnd:Math.random() * 1000 | 0, prev:p || null, em:0, emSeen:-999, tok:4, sentAt:0, dl:3, pdl:3, rtt:net?.rtt, ow:net?.ow });
 function netUI() { const n = lob?.count() || 0; $('stat').textContent = room === undefined ? 'Đang nối máy chủ LAN…' : room?.full ? 'Sảnh LAN đã đầy. Bạn vẫn có thể solo với máy.' : room?.connected() ? (n > 1 ? `${n} người trong sảnh LAN · Sẵn sàng tìm kèo` : 'Đã nối LAN · Đang chờ bạn bè vào chơi') : 'Mất kết nối máy chủ LAN · Đang thử lại…'; if (scr === 'wait') waitUI(); }
 async function connect() {
   try { room = window.claude?.use ? await window.claude.use('room') : null; } catch { room = null; }
-  if (room) { lob = lobby(room, nick, onNet); const die = () => { room = null; lob = null; if (cfg.kind === 'net' && scr !== 'home') { home(); toast('Rớt mạng mất rồi.'); } netUI(); }; room.onPeers(netUI, die); if (want) { const k = want; want = null; joinRoom(k); } }
+  if (room) { lob = lobby(room, nick, onNet); room.onPeers(netUI); if (want) { const k = want; want = null; joinRoom(k); } }
   room?.onConnection(netUI); netUI();
 }
 function onNet(e, d) {
   if (e === 'pkt') { if (net && rb && scr === 'fight' && d?.ctrl === CONTROL_VERSION && d.n === net.n && d.r === round) { rb.receive(d.h); net.em++; } return; }
-  if (e === 'match') { cfg = { ...cfg, kind:'net', side:d.host ? 0 : 1, names:d.host ? [nick(), d.nick || 'Đối thủ'] : [d.nick || 'Đối thủ', nick()] }; const mine = mePick(); cfg.c = [mine, mine]; cfg.c[1 - cfg.side] = -1; net = newSel(1); rb = null; wake(); [523, 784, 1047].forEach((f, i) => tone(f, f, .1, .1, i * .1)); select(); }
+  if (e === 'match') { cfg = { ...cfg, kind:'net', side:d.host ? 0 : 1, names:d.host ? [nick(), d.nick || 'Đối thủ'] : [d.nick || 'Đối thủ', nick()] }; const mine = mePick(); cfg.c = [mine, mine]; cfg.c[1 - cfg.side] = -1; net = newSel(1); rb = null; wake(); noise(.1, 1200, .08); select(); }
   if (e === 'full') { toast('Phòng này đủ 2 người rồi, tìm kèo khác nha.'); home(); }
   if (e === 'left' || e === 'off') { const mid = scr === 'fight' && !fin; home(); toast(e === 'off' ? 'Rớt mạng giữa chừng, kèo tạm huỷ.' : mid ? 'Bên kia rén bỏ chạy rồi, bạn thắng!' : 'Đối thủ đã chuồn mất.'); }
 }
@@ -261,16 +259,16 @@ function netIn() { // nhận; chạy đều cả khi tab bị che
     if (g.x !== net.px) { net.px = g.x; net.emSeen = T; } net.pdl = g.dl >= 2 && g.dl <= 6 ? g.dl : 3;
     if (scr === 'select' && net.rtt) { net.ow = net.rtt / 2; $('sPing').textContent = `Ping ${Math.round(net.ow)} ms`; } }
   if (scr === 'select' && g.n === net.n) { const o = 1 - cfg.side, ch = g.c >= 0 && g.c < CHARS.length ? g.c | 0 : 0; if (cfg.c[o] !== ch || net.or !== !!g.rdy || net.om !== g.m) { cfg.c[o] = ch; net.or = !!g.rdy; net.om = g.m; selUI(); }
-    if (net.rdy && g.rdy) { const rs = net.rnd + (g.rnd | 0), a = [cfg.m, g.m >= 0 && g.m < 5 ? g.m | 0 : 4], pick = (cfg.side ? [a[1], a[0]] : a)[rs % 2]; cfg.map = pick === 4 ? rs % 4 : pick; net.view = Math.max(300, Math.min(net.v, Number.isFinite(g.v) ? g.v : 350)); start(); } }
+    if (net.rdy && g.rdy) { const rs = net.rnd + (g.rnd | 0), a = [cfg.m, g.m >= 0 && g.m < 5 ? g.m | 0 : 4], pick = (cfg.side ? [a[1], a[0]] : a)[rs % 2]; cfg.map = pick === 4 ? rs % 4 : pick; start(); } }
   if (scr === 'fight' && rb) { if (g.n === net.n && g.r === round && g.h) rb.receive(g.h); else if (g.p && g.p.n === net.n && g.p.r === round) rb.receive(g.p.h); }
 }
 function netOut() { // gửi ngay sau khi tính khung, để phím vừa bấm đi luôn. Mỗi gói đều tốn lượt máy chủ nên không đổi gì thì gửi thật thưa
   if (cfg.kind !== 'net' || !net || !lob?.opp()) return; const fight = rb && scr === 'fight', now = performance.now(), quick = fight && T - net.emSeen < 150; // quick: đối thủ đang nhận được gói qua kênh nhanh
   // Kênh nhanh: phím đổi thì gửi ngay, giữ nguyên thì 10 lần mỗi giây, xong trận thì 1 lần. Bên kia tự đoán "vẫn giữ phím cũ" nên không cần gửi lại sau cú nhấn.
-  if (fight && lob.canEmit) { net.tok = Math.min(4, net.tok + .5); const cur = rb.last, doi = cur !== (net.sentIn & INPUT_MASK) && cur !== net.sentIn, nhip = fin ? 60 : !quick ? 15 : net.ow > 200 ? 3 : 6; if (net.tok >= 1 && (quick && doi || T - net.sentAt >= nhip)) { net.tok--; net.sentIn = cur; net.sentAt = T; lob.emit({ ctrl:CONTROL_VERSION, n:net.n, r:round, h:rb.packet() }); } }
+  if (fight) { net.tok = Math.min(4, net.tok + .5); const cur = rb.last, doi = cur !== (net.sentIn & INPUT_MASK) && cur !== net.sentIn, nhip = fin ? 60 : !quick ? 15 : net.ow > 200 ? 3 : 6; if (net.tok >= 1 && (quick && doi || T - net.sentAt >= nhip)) { net.tok--; net.sentIn = cur; net.sentAt = T; lob.emit({ ctrl:CONTROL_VERSION, n:net.n, r:round, h:rb.packet() }); } }
   // Kênh chậm: đổi lựa chọn hay sang hiệp thì gửi ngay (bên chậm hơn cần gói cuối của hiệp trước), còn lại chỉ giữ liên lạc và đo ping.
-  const key = [fight ? 'f' + round : 's', net.n, cfg.c[cfg.side], cfg.m, net.rdy, net.v].join(); if (key !== net.key) { net.key = key; net.keyT = T; } else if ((T - net.keyT) % (fight ? (quick || fin ? 60 : 3) : T - net.keyT < 180 ? 30 : 60)) return;
-  lob.send({ ctrl:CONTROL_VERSION, k:++seq, t:Math.round(now), e:net.pt ? [net.pt, Math.round(now - net.pat)] : null, x:net.em, dl:net.dl, n:net.n, c:cfg.c[cfg.side], m:cfg.m, rdy:net.rdy, rnd:net.rnd, v:net.v, ...(fight ? { r:round, h:rb.packet() } : {}), p:net.prev });
+  const key = [fight ? 'f' + round : 's', net.n, cfg.c[cfg.side], cfg.m, net.rdy].join(); if (key !== net.key) { net.key = key; net.keyT = T; } else if ((T - net.keyT) % (fight ? (quick || fin ? 60 : 3) : T - net.keyT < 180 ? 30 : 60)) return;
+  lob.send({ ctrl:CONTROL_VERSION, k:++seq, t:Math.round(now), e:net.pt ? [net.pt, Math.round(now - net.pat)] : null, x:net.em, dl:net.dl, n:net.n, c:cfg.c[cfg.side], m:cfg.m, rdy:net.rdy, rnd:net.rnd, ...(fight ? { r:round, h:rb.packet() } : {}), p:net.prev });
 }
 
 /* ---------- Chọn meme và map ---------- */
@@ -294,18 +292,17 @@ function selUI() {
 function thumbs() { if (!THE.naturalWidth) return; document.querySelectorAll('canvas[data-f],canvas[data-v]').forEach(k => { const v = k.dataset.v, n = CHARS.findIndex(h => h.id === (v || k.dataset.f)), g = k.getContext('2d'); g.clearRect(0, 0, k.width, k.height); const PORTRAIT = PORTRAITS[v || k.dataset.f]; if (PORTRAIT) { if (!PORTRAIT.naturalWidth) return; const z = PORTRAIT.naturalWidth / 4; if (v) g.drawImage(PORTRAIT, 0, 0, z, z, 0, 0, k.width, k.height); else g.drawImage(PORTRAIT, z * .2, 0, z * .6, z * .55, 0, 0, k.width, k.height); return; } if (v) g.drawImage(THE, n * 400, 240, 400, 400, 0, 2, 400, 400); else g.drawImage(THE, n * 400, 0, 288, 240, 0, 0, 288, 240); }); }
 function cards() { document.querySelectorAll('canvas[data-i]').forEach(k => { const i = +k.dataset.i, ch = cfg.c[i], g = k.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 320, 320); if (ch < 0) return; const rd = cfg.kind === 'net' && (i === cfg.side ? net?.rdy : net?.or); spr(g, CHARS[ch].id, rd ? FR[CHARS[ch].id].win : frame(CHARS[ch].id, 'idle', T + i * 30, 0), 160, 312, i ? -1 : 1, { s:320 / CELL, alt:i && cfg.c[0] === ch }); }); }
 $('select').onclick = e => { const b = e.target.closest('button') || e.target.closest('.pl[data-act]'); if (!b || b.disabled || net?.rdy && cfg.kind === 'net' && b.id !== 'sX') return; wake();
-  if (b.dataset.act) { act = +b.dataset.act; tone(440, 560, .07, .07); selUI(); } else if (b.dataset.c) { const i = act, n = CHARS.length, k = +b.dataset.c < 0 ? (cfg.c[i] + 1 + (Math.random() * (n - 1) | 0)) % n : +b.dataset.c; cfg.c[i] = k; if (i === cfg.side) store.set('me', k); if (cfg.kind === 'two') act = 1 - i; tone(660, 880, .09, .08); selUI(); } else if (b.dataset.m) { cfg.m = +b.dataset.m; sharp(MAPS[cfg.m]); store.set('map', cfg.m); tone(520, 700, .08, .08); selUI(); }
-  else if (b.id === 'sX') home(); else if (b.id === 'sGo') { if (cfg.kind === 'net') { net.rdy = 1; net.v = guessW(); selUI(); } else { cfg.map = cfg.m === 4 ? Math.random() * 4 | 0 : cfg.m; start(); } } };
+  if (b.dataset.act) { act = +b.dataset.act; noise(.07, 1200, .07); selUI(); } else if (b.dataset.c) { const i = act, n = CHARS.length, k = +b.dataset.c < 0 ? (cfg.c[i] + 1 + (Math.random() * (n - 1) | 0)) % n : +b.dataset.c; cfg.c[i] = k; if (i === cfg.side) store.set('me', k); if (cfg.kind === 'two') act = 1 - i; noise(.09, 1200, .08); selUI(); } else if (b.dataset.m) { cfg.m = +b.dataset.m; sharp(MAPS[cfg.m]); store.set('map', cfg.m); noise(.08, 1200, .08); selUI(); }
+  else if (b.id === 'sX') home(); else if (b.id === 'sGo') { if (cfg.kind === 'net') { net.rdy = 1; selUI(); } else { cfg.map = cfg.m === 4 ? Math.random() * 4 | 0 : cfg.m; start(); } } };
 
 /* ---------- Trận đấu ---------- */
 function dims(r) { const a = r.width / Math.max(1, r.height); let x, y; if (a > .97) { y = 360; x = Math.round(Math.min(800, 360 * a)); if (a > 800 / 360) y = Math.round(x / a); } else { x = 350; y = Math.round(350 / a); if (y > 610) { y = 610; x = Math.round(610 * a); } } return [x, y]; }
-const guessW = () => dims({ width:innerWidth, height:innerHeight - (isT() && innerHeight > innerWidth ? 204 : 0) })[0];
-function size() { if (scr !== 'fight') return; [W, H] = dims($('stage').getBoundingClientRect()); const b = $('stage').getBoundingClientRect(); R = Math.max(1, Math.min(b.width * Math.min(devicePixelRatio || 1, 2), 2560) / W); cv.width = Math.round(W * R); cv.height = Math.round(H * R); if (w && cfg.kind !== 'net') w.view = W; }
+function size() { if (scr !== 'fight') return; [W, H] = dims($('stage').getBoundingClientRect()); const b = $('stage').getBoundingClientRect(); R = Math.max(1, Math.min(b.width * Math.min(devicePixelRatio || 1, 2), 2560) / W); cv.width = Math.round(W * R); cv.height = Math.round(H * R); }
 const ro = new ResizeObserver(size); ro.observe($('stage'));
-function start() { wake(); wins = [0, 0]; round = 1; fin = null; for (const o of [inp, lat, edge]) { o[0] = {}; o[1] = {}; } bots = [null, cfg.kind === 'bot' ? bot(+$('lv').value) : null]; boss = cfg.kind === 'boss' ? { n:0, hp:null, k0:boss ? boss.k0 : cfg.c[1] } : null; go('fight'); $('swap').hidden = cfg.kind === 'net'; amb.length = 0; size(); w = null; vsT = 110; newRound(); [196, 262, 330, 392].forEach((f, i) => tone(f, f, .16, .1, i * .12, 'sawtooth')); }
+function start() { wake(); wins = [0, 0]; round = 1; fin = null; for (const o of [inp, lat, edge]) { o[0] = {}; o[1] = {}; } bots = [null, cfg.kind === 'bot' ? bot(+$('lv').value) : null]; boss = cfg.kind === 'boss' ? { n:0, hp:null, k0:boss ? boss.k0 : cfg.c[1] } : null; go('fight'); $('swap').hidden = cfg.kind === 'net'; amb.length = 0; size(); w = null; vsT = 110; newRound(); noise(.12, 1200, .08); }
 function newRound() {
   const old = w && round > 1 ? (rb ? rb.end : w).f.map(f => f.rage) : null, C = cfg.c.map(i => CHARS[i]); if (boss) { cfg.c[1] = (boss.k0 + boss.n * 5) % CHARS.length; C[1] = trum(cfg.c[1], boss.n); bots[1] = bot(C[1].lv); cfg.names[1] = C[1].name; } // mỗi trùm là một meme khác, trâu và khôn dần
-  w = world(C[0], C[1], cfg.kind === 'net' ? net.view : W); if (old) w.f.forEach((f, i) => f.rage = old[i]); if (boss) { w.time = 120 * 60; w.f[1].rage = 0; if (boss.hp != null) w.f[0].hp = boss.hp; }
+  w = world(C[0], C[1]); w.train = cfg.kind === 'train'; if (old) w.f.forEach((f, i) => f.rage = old[i]); if (boss) { w.time = 120 * 60; w.f[1].rage = 0; if (boss.hp != null) w.f[0].hp = boss.hp; }
   if (cfg.kind === 'net') { if (rb) net.prev = { n:net.n, r:round - 1, h:rb.packet() }; net.ow ??= 95; net.dl = Math.max(2, Math.min(6, 2 + Math.floor((net.ow - 50) / 45))); slip = [0, 0]; rb = rollback(w, cfg.side, handle, net.dl); } // mạng càng trễ thì phím càng hoãn thêm vài khung, đổi lại ít bị tua lại
   fx = []; ghost = []; sm.p = null; koT = 0; ult = null; cb = [null, null]; flash = slow = stall = 0; camx = 500; show = w.f.map(f => f.hp); hist = []; $('end').hidden = true; msg = { s:cfg.kind === 'train' ? 'Phòng tập' : boss ? 'Trùm ' + (boss.n + 1) : 'Hiệp ' + round, t:0 };
 }
@@ -314,37 +311,37 @@ const dust = (x, n = 5) => { for (let i = 0; i < n; i++) fx.push({ k:'d', x, y:-
 function handle(e) {
   switch (e.t) {
     case 'move': noise(.05, 2600, .12); break;
-    case 'hit': if(w.f[1-e.who]?.c.custom) fx.push({k:'sigil',id:w.f[1-e.who].c.id,x:e.x,y:e.y,t:0,life:22,big:e.big}); spark(e.x, e.y, e.big); shake = Math.max(shake, e.big ? 9 : 3); noise(e.big ? .2 : .1, e.big ? 1300 : 2600, e.big ? .7 : .4); tone(e.big ? 190 : 330, 55, e.big ? .18 : .09, .13); cb[1 - e.who] = { n:e.combo, t:0, d:w.f[e.who].cdmg, c:e.counter }; break;
-    case 'block': spark(e.x, e.y, false, '#9fd0ff'); tone(900, 500, .06, .07); noise(.05, 5000, .15); break;
-    case 'jump': dust(e.x, 3); tone(220, 480, .1, .06); break;
+    case 'hit': if(w.f[1-e.who]?.c.custom) fx.push({k:'sigil',id:w.f[1-e.who].c.id,x:e.x,y:e.y,t:0,life:22,big:e.big}); spark(e.x, e.y, e.big); shake = Math.max(shake, e.big ? 9 : 3); noise(e.big ? .2 : .1, e.big ? 1300 : 2600, e.big ? .7 : .4); noise(e.big ? .12 : .09, 1200, .08); cb[1 - e.who] = { n:e.combo, t:0, d:w.f[e.who].cdmg, c:e.counter }; break;
+    case 'block': spark(e.x, e.y, false, '#9fd0ff'); noise(.06, 1200, .07); noise(.05, 5000, .15); break;
+    case 'jump': dust(e.x, 3); noise(.1, 1200, .06); break;
     case 'dash': dust(e.x, 5); noise(.08, 1800, .15); break;
     case 'thud': dust(e.x, 9); shake = Math.max(shake, 5); noise(.16, 500, .6); break;
-    case 'throw': tone(300, 640, .12, .09); break;
-    case 'taunt': tone(700, 500, .08, .06); tone(500, 760, .1, .06, .08); break;
-    case 'parry': spark(e.x, e.y, true, '#fff'); flash = 5; shake = Math.max(shake, 6); [1320, 1760, 2640].forEach((f, i) => tone(f, f, .09, .1, i * .04)); break;
-    case 'beam': shake = 7; flash = 6; tone(1800, 240, .9, .1, 0, 'sawtooth'); tone(90, 60, .9, .12); break;
-    case 'arm': tone(260, 1100, .16, .09); break;
-    case 'swing': tone(520, 210, .16, .07); noise(.12, 1500, .22); break;
-    case 'mai': noise(.13, 4200, .3); tone(2300, 3100, .12, .035); for (let i = 0; i < 5; i++) fx.push({ k:'p', x:e.x, y:-26, vx:1 + i * .7, vy:-2 - i * .6, t:0, life:16, col:i % 2 ? '#ffd21f' : '#fff' }); break; // dao mài toé lửa
-    case 'palm': tone(200, 620, .12, .1); noise(.1, 1800, .3); break;
-    case 'cash': [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, f, .08, .08, i * .06)); break;
-    case 'point': tone(500, 1500, .1, .11); tone(1500, 1500, .08, .07, .08); break;
-    case 'roll': tone(90, 180, .5, .14, 0, 'sawtooth'); noise(.4, 700, .35); break;
-    case 'horn': for (const t of [0, .2]) { tone(370, 365, .15, .11, t); tone(466, 460, .15, .11, t); } noise(.7, 420, .4); dust(e.x ?? w.f[e.who]?.x ?? 500, 8); break;
-    case 'charge': tone(120, 900, .36, .11, 0, 'sawtooth'); break;
-    case 'boom': shake = Math.max(shake, 9); flash = 4; dust(e.x, 9); tone(240, 40, .3, .16, 0, 'sawtooth'); noise(.26, 900, .7); break;
-    case 'bark': for (const t of [0, .11]) tone(620, 240, .08, .13, t, 'sawtooth'); break;
+    case 'throw': noise(.12, 1200, .08); break;
+    case 'taunt': noise(.08, 1200, .06); break;
+    case 'parry': spark(e.x, e.y, true, '#fff'); flash = 5; shake = Math.max(shake, 6); noise(.09, 1200, .08); break;
+    case 'beam': shake = 7; flash = 6; noise(.12, 1200, .08); noise(.12, 1200, .08); break;
+    case 'arm': noise(.12, 1200, .08); break;
+    case 'swing': noise(.12, 1200, .07); noise(.12, 1500, .22); break;
+    case 'mai': noise(.13, 4200, .3); noise(.12, 1200, .035); for (let i = 0; i < 5; i++) fx.push({ k:'p', x:e.x, y:-26, vx:1 + i * .7, vy:-2 - i * .6, t:0, life:16, col:i % 2 ? '#ffd21f' : '#fff' }); break; // dao mài toé lửa
+    case 'palm': noise(.12, 1200, .08); noise(.1, 1800, .3); break;
+    case 'cash': noise(.08, 1200, .08); break;
+    case 'point': noise(.1, 1200, .08); break;
+    case 'roll': noise(.12, 1200, .08); noise(.4, 700, .35); break;
+    case 'horn': noise(.12, 1200, .16); noise(.7, 420, .4); dust(e.x, 8); break;
+    case 'charge': noise(.12, 1200, .08); break;
+    case 'boom': shake = Math.max(shake, 9); flash = 4; dust(e.x, 9); noise(.12, 1200, .08); noise(.26, 900, .7); break;
+    case 'bark': noise(.08, 1200, .08); break;
     case 'crack': dust(e.x, 7); noise(.09, 1200, .35); break;
-    case 'heart': [784, 988, 1175].forEach((f, i) => tone(f, f, .07, .08, i * .05)); break;
-    case 'ult': ult = { who:e.who, t:0 }; flash = 8; tone(110, 880, .5, .12, 0, 'sawtooth'); tone(880, 1760, .25, .08, .4); break;
-    case 'wail': shake = 8; for (let i = 0; i < 6; i++) tone(560 + i % 2 * 120, 430, .2, .11, i * .19, 'sawtooth'); break;
-    case 'call': [392, 392, 587].forEach((f, i) => tone(f, f, .11, .1, i * .13)); break;
-    case 'ko': koT = 1; slow = 46; shake = 7; flash = 6; msg = { s:e.win < 0 ? 'HOÀ!' : e.time ? 'HẾT GIỜ!' : 'K.O.', t:60, big:1 }; tone(500, 60, .9, .16, 0, 'sawtooth'); break;
+    case 'heart': noise(.07, 1200, .08); break;
+    case 'ult': ult = { who:e.who, t:0 }; flash = 8; noise(.12, 1200, .08); break;
+    case 'wail': shake = 8; noise(.12, 1200, .08); break;
+    case 'call': noise(.11, 1200, .08); break;
+    case 'ko': koT = 1; slow = 46; shake = 7; flash = 6; msg = { s:e.win < 0 ? 'HOÀ!' : e.time ? 'HẾT GIỜ!' : 'K.O.', t:60, big:1 }; noise(.12, 1200, .08); break;
   }
 }
 function tick() {
   if (vsT > 0) { vsT--; return; }
-  if (msg && !w.over && msg.t < 62) { msg.t++; if (msg.t === 40) { msg.s = 'CHIẾN!'; tone(880, 880, .3, .12); } return anim(); }
+  if (msg && !w.over && msg.t < 62) { msg.t++; if (msg.t === 40) { msg.s = 'CHIẾN!'; noise(.12, 1200, .08); } return anim(); }
   // Quay chậm lúc K.O.: trận chỉ nhích 1 bước mỗi 3 khung, nên lúc vẽ phải nội suy vị trí (sm) cho khỏi giật
   if (slow > 0) { slow--; if (slow % 3) { sm.a = Math.min(1, sm.a + 1 / 3); return anim(); } sm.p = slow ? w.f.map(f => [f.x, f.y]) : null; sm.a = 1 / 3; } else sm.p = null;
   const get = i => { const o = { E:edge[i] }; edge[i] = {}; for (const k of BIT) { if (inp[i][k] || lat[i][k] > 0) o[k] = 1; if (lat[i][k] > 0) lat[i][k]--; } return o; };
@@ -353,7 +350,7 @@ function tick() {
     if (rb.ready()) { rb.advance(get(0)); stall = 0; } else stall++; w = rb.w; if (rb.desync) { home(); return toast('Hai máy bị lệch nhịp, kèo huỷ. Ghép lại nha.'); } if (stall > 600) { home(); return toast('Bên kia rớt mạng rồi, bạn ăn kèo!'); }
     if (rb.final && !koT) handle({ t:'ko', win:w.win, time:rb.end.f.every(f => f.hp > 0) });
   } else step(w, bots[0] ? bots[0](w, 0) : get(0), bots[1] ? bots[1](w, 1) : cfg.kind === 'two' ? get(1) : {});
-  if (cfg.kind === 'train') { w.time = 3600; const [A, B] = w.f; A.rage = Math.max(A.rage, A.mv === 'ult' || w.dark ? 0 : 100); if (!B.stun && !B.fall && !B.down) B.hp = Math.min(100, B.hp + 3); if (B.hp < 12) B.hp = 12; }
+  if (cfg.kind === 'train') { w.time = 3600; const [A, B] = w.f; A.rage = Math.max(A.rage, A.mv === 'ult' || w.dark ? 0 : 100); if (!B.stun && !B.fall && !B.down) B.hp = Math.min(B.c.hp, B.hp + 3); }
   else if (koT && ++koT === 130) after();
   if (!w || scr !== 'fight') return;
   w.f.forEach((f, i) => { if ((f.mv === 'up' || f.mv === 'p3') && T % 3 === 0) ghost.push({ id:f.c.id, alt:alt(i), n:frame(f.c.id, pose(w, f), T, f.walk), x:f.x, y:f.y, face:f.face, t:0 }); });
@@ -363,12 +360,12 @@ const alt = i => i === 1 && cfg.c[0] === cfg.c[1];
 function anim() { for (const p of fx) { p.t++; if (p.vx) { p.x += p.vx; p.y += p.vy; p.vy += p.k === 'p' ? .35 : 0; } } fx = fx.filter(p => p.t < p.life); ghost = ghost.filter(g => ++g.t < 12); for (let i = amb.length; i--;) { const p = amb[i]; p.x += p.vx; p.y += p.vy; if (++p.t > p.life) amb.splice(i, 1); } shake *= .84; if (flash > 0) flash--; if (ult && ++ult.t > 46) ult = null; for (const q of cb) if (q) q.t++; w.f.forEach((f, i) => { if (!f.stun && !f.fall && show[i] > f.hp) show[i] = Math.max(f.hp, show[i] - 1.1); if (show[i] < f.hp) show[i] = f.hp; }); if (w.over && msg) msg.t++; }
 function after() {
   if (boss) { // thắng thì hồi 35% máu rồi gặp trùm kế; thua (hoặc hết giờ mà ít máu hơn) là hết lượt
-    if (w.win === 0) { const me = w.f[0]; boss.n++; boss.hp = Math.min(me.c.hp, me.hp + me.c.hp * .35); round++; [523, 659, 784].forEach((f, n) => tone(f, f, .12, .1, n * .1)); return newRound(); }
+    if (w.win === 0) { const me = w.f[0]; boss.n++; boss.hp = Math.min(me.c.hp, me.hp + me.c.hp * .35); round++; noise(.12, 1200, .08); return newRound(); }
     const n = boss.n, k = n ? 0 : 1; fin = { i:k, id:cfg.c[k], k, t:0, title:n ? `Hạ được ${n} trùm!` : 'Trùm đè bẹp rồi!', q:n ? `Gục trước ${cfg.names[1]}. Kỷ lục máy này: ${Math.max(n, store.get('boss', 0))} trùm.` : 'Chưa hạ nổi trùm nào. Thử lại nha.' };
     if (n) { store.set('boss', Math.max(n, store.get('boss', 0))); } $('end').hidden = false; return;
   }
   if (w.win < 0) { wins[0]++; wins[1]++; } else wins[w.win]++;
-  if (Math.max(...wins) >= 2) { const i = wins[0] === wins[1] ? -1 : wins[0] > wins[1] ? 0 : 1, k = Math.max(0, i), id = cfg.c[k]; fin = { i, id, k, q:(QUOTE[id] || QUOTE[0])[T % 3], t:0 }; $('end').hidden = false; [784, 784, 784, 1047, 932, 1047].forEach((f, n) => tone(f, f, .13, .1, n * .13)); } else { round++; newRound(); }
+  if (Math.max(...wins) >= 2) { const i = wins[0] === wins[1] ? -1 : wins[0] > wins[1] ? 0 : 1, k = Math.max(0, i), id = cfg.c[k]; fin = { i, id, k, q:(QUOTE[id] || QUOTE[0])[T % 3], t:0 }; $('end').hidden = false; noise(.12, 1200, .08); } else { round++; newRound(); }
 }
 
 /* ---------- Vẽ ---------- */
@@ -491,7 +488,7 @@ function paint() {
     if (f.c.id === 'xanh' && f.mv === 'ult' && f.t > 16 && f.t < 96) { for (let k = 0; k < 4; k++) { const q = (f.t * .03 + k / 4) % 1; c.lineWidth = 5; c.strokeStyle = `rgba(150,220,255,${1 - q})`; c.beginPath(); c.arc(f.x + ox, gy - 60, 50 + q * 190, 0, 7); c.stroke(); } } }
   for (const p of w.pr) if (p.k === 'tien') { // cọc tiền
     const x = p.x + ox, y = gy + p.y, z = p.r / 20; c.save(); c.translate(x, y); c.rotate(p.n % 2 ? .3 : -.25); c.scale(z, z); c.fillStyle = INK; c.fillRect(-27, -16, 54, 32); c.fillStyle = '#4fae62'; c.fillRect(-24, -13, 48, 26); c.fillStyle = '#c9f0c4'; c.fillRect(-20, -9, 40, 18); c.fillStyle = '#f2d36b'; c.fillRect(-6, -13, 12, 26); c.restore(); }
-  for (const p of w.pr) { const x = p.x + ox, y = gy + p.y; if (p.k === 'orb') { if(!projectileVfx(c,p,x,y,T,calm)) { c.save(); c.shadowColor = p.color; c.shadowBlur = 14; c.fillStyle = p.color; c.beginPath(); c.arc(x,y,p.r,0,Math.PI*2); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x-3,y-3,p.r*.4,0,Math.PI*2); c.fill(); c.restore(); } } else if (p.k === 'dep') depLao(x, y, p.d); else if (p.k === 'gao') doXom(x, y, p.n); else if (p.k === 'gio') luoiGio(x, y, Math.sign(p.vx) || 1); else if (p.k === 'banh') banhCa(x, y, Math.sign(p.vx) || 1, Math.sin(T * .35) * .5); else if (p.k === 'brick') { c.save(); c.translate(x, y); c.rotate(T * .3); c.fillStyle = INK; c.fillRect(-15, -9, 30, 18); c.fillStyle = '#b8483a'; c.fillRect(-13, -7, 26, 14); c.fillStyle = '#dd7a62'; c.fillRect(-13, -7, 26, 4); c.restore(); } else if (p.k === 'heart') { const r = 15 + Math.sin(T * .5) * 2; heart(x - p.vx * 5, y, r * .6, 'rgba(255,120,150,.5)'); heart(x, y, r + 3, INK); heart(x, y, r, '#ff3d63'); c.fillStyle = '#fff'; c.fillRect(x - 8, y - 8, 4, 4); } }
+  for (const p of w.pr) { const x = p.x + ox, y = gy + p.y; if (p.k === 'orb') { projectileVfx(c,p,x,y,T,calm); } else if (p.k === 'dep') depLao(x, y, p.d); else if (p.k === 'gao') doXom(x, y, p.n); else if (p.k === 'gio') luoiGio(x, y, Math.sign(p.vx) || 1); else if (p.k === 'banh') banhCa(x, y, Math.sign(p.vx) || 1, Math.sin(T * .35) * .5); else if (p.k === 'brick') { c.save(); c.translate(x, y); c.rotate(T * .3); c.fillStyle = INK; c.fillRect(-15, -9, 30, 18); c.fillStyle = '#b8483a'; c.fillRect(-13, -7, 26, 14); c.fillStyle = '#dd7a62'; c.fillRect(-13, -7, 26, 4); c.restore(); } else if (p.k === 'heart') { const r = 15 + Math.sin(T * .5) * 2; heart(x - p.vx * 5, y, r * .6, 'rgba(255,120,150,.5)'); heart(x, y, r + 3, INK); heart(x, y, r, '#ff3d63'); c.fillStyle = '#fff'; c.fillRect(x - 8, y - 8, 4, 4); } }
   for (const p of fx) { const x = p.x + ox, y = gy + p.y, q = p.t / p.life; if (p.k === 'star') { const r = p.r * (.5 + q * .7); for (const [m, k] of [[1.15, INK], [1, p.col], [.5, '#fff']]) { c.fillStyle = k; c.beginPath(); for (let i = 0; i < 16; i++) { const z = r * m * (i % 2 ? .38 : 1), a = i * Math.PI / 8 + p.x; c.lineTo(x + Math.cos(a) * z, y + Math.sin(a) * z); } c.fill(); } } else if(p.k==='sigil') { impactVfx(c,p,x,y); } else { c.fillStyle = p.k === 'd' ? `rgba(239,220,180,${1 - q})` : p.col; const z = p.k === 'd' ? 5 + q * 7 : 4; c.fillRect(x - z / 2 | 0, y - z / 2 | 0, z, z); } }
   if (flash) { c.fillStyle = `rgba(255,255,255,${flash / 9})`; c.fillRect(-20, -20, W + 40, H + 40); }
   c.setTransform(R, 0, 0, R, 0, 0); if (vsT > 0) return vsDraw(m); hud();

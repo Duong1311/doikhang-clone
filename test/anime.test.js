@@ -9,7 +9,7 @@ function tick(w,input={},other={}) {step(w,{E:{},...input},{E:{},...other});}
 function advance(w,n) {for(let i=0;i<n;i++)tick(w);}
 
 test('Bleach controls codec preserves held and edge keys without predicting edges',()=>{
-  assert.equal(CONTROL_VERSION,'bleach-controls-v1');assert.equal(BIT,'lrudpjvsxo');
+  assert.equal(CONTROL_VERSION,'bleach-controls-v2');assert.equal(BIT,'lrudpjvsxo');
   for(const key of BIT) {
     assert.deepEqual(dec(enc({[key]:1,E:{[key]:1}})),{[key]:1,E:{[key]:1}});
   }

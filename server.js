@@ -6,7 +6,7 @@ const os = require('node:os');
 const { WebSocketServer, WebSocket } = require('ws');
 
 const PUBLIC = path.join(__dirname, 'public');
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.webp': 'image/webp', '.ttf': 'font/ttf' };
 
 function createGameServer() {
   const rooms = new Map();
@@ -16,6 +16,7 @@ function createGameServer() {
     let pathname;
     try { pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
     catch { res.writeHead(400).end(); return; }
+    if (pathname.includes('\0')) { res.writeHead(400).end(); return; } // fs.stat ném lỗi ngay với byte null
     if (pathname === '/api/lan') {
       const port = server.address().port;
       const virtual = name => /vethernet|virtual|docker|wsl|vpn|tailscale/i.test(name);
@@ -36,6 +37,7 @@ function createGameServer() {
   });
   const wss = new WebSocketServer({ noServer: true, maxPayload: 32768, perMessageDeflate: false });
   server.on('upgrade', (req, socket, head) => {
+    socket.on('error', () => {}); // máy khách ngắt đột ngột thì không được làm sập máy chủ
     let url;
     try { url = new URL(req.url, 'http://localhost'); } catch { socket.destroy(); return; }
     const name = url.pathname.slice(4), peer = url.searchParams.get('p');
@@ -54,7 +56,9 @@ function createGameServer() {
   wss.on('connection', (ws, name, peer) => {
     let room = rooms.get(name);
     if (!room) rooms.set(name, room = new Map());
-    if (room.has(peer) || room.size >= (name === 'sanh' ? 64 : 2)) { send(ws, { full: true }); ws.close(1008, 'Room full or duplicate peer'); return; }
+    const old = room.get(peer);
+    if (!old && room.size >= (name === 'sanh' ? 64 : 2)) { send(ws, { full: true }); ws.close(1008, 'Room full'); return; }
+    if (old) { room.delete(peer); old.terminate(); } // rớt mạng rồi nối lại: thay kết nối cũ chưa kịp dọn
     ws.state = {}; ws.alive = true;
     const broadcast = data => { for (const other of room.values()) if (other !== ws) send(other, data); };
     send(ws, { all: [...room].map(([id, client]) => [id, client.state]) });

@@ -8,7 +8,7 @@ function skillFrame(f) {
   if (f.mv==='jk') return 15;
   if (f.mv==='sp') {
     if(id==='kinh') return t<4?0:t<8?1:t<12?2:t<=20?3:1;
-    const timing={kinh:[4,20,27],duong:[10,16,25],tuan:[6,10,18],hiep:[12,18,24],ninh:[5,10,21]}[id];
+    const timing={duong:[10,16,25],tuan:[6,10,18],hiep:[12,18,24],ninh:[5,10,21]}[id];
     return t<timing[0]?0:t<timing[1]?1:t<timing[2]?2:3;
   }
   if (f.mv?.endsWith('Rush')) {
@@ -79,15 +79,6 @@ function skillVfx(g,f,x,ground,time,reduced=false) {
 }
 
 function combatZoom(w,width) {return Math.min(1,Math.max(.22,(width-72)/(Math.abs(w.f[0].x-w.f[1].x)+120)));}
-function spiritBeam(g,f,x,y,time,reduced=false) {
-  g.save();g.translate(x,y);g.scale(f.face,1);g.fillStyle='#76efff';
-  for(const [height,alpha] of [[25,.15],[14,.35],[5,.9]]) {
-    g.globalAlpha=alpha;g.beginPath();g.moveTo(25,-height);g.lineTo(845,-height*.6);g.lineTo(900,0);g.lineTo(845,height*.6);g.lineTo(25,height);g.lineTo(40,0);g.closePath();g.fill();
-  }
-  g.globalAlpha=.9;g.strokeStyle='#efffff';g.lineWidth=2;g.beginPath();g.moveTo(30,0);g.lineTo(885,0);g.stroke();g.strokeRect(15,-26,7,52);
-  for(let i=0;i<4;i++){const offset=80+((reduced?0:time*9)+i*180)%720;g.globalAlpha=.7;g.beginPath();g.moveTo(offset+22,-18);g.lineTo(offset-10,-22);g.lineTo(offset-5,-18);g.lineTo(offset-10,-14);g.closePath();g.fill();}
-  g.restore();
-}
 function spiritSeal(g,x,y,r,time) {
   g.save();g.translate(x,y);g.scale(1,.32);g.rotate(time*.015);g.lineWidth=2;
   for(const size of [r,r*.8]){g.beginPath();g.arc(0,0,size,0,Math.PI*2);g.stroke();}
@@ -95,7 +86,7 @@ function spiritSeal(g,x,y,r,time) {
   for(let i=0;i<8;i++){g.save();g.rotate(i*Math.PI/4);g.strokeRect(r*.83,-4,7,8);g.restore();}
   g.restore();
 }
-function drawQi(g,p,x,y,time,reduced) {
+function projectileVfx(g,p,x,y,time,reduced=false) {
   const r=p.r, clock=reduced?0:time, dir=Math.sign(p.vx)||p.o.face;
   g.save();g.translate(x,y);g.scale(dir,1);g.strokeStyle=p.color;g.fillStyle=p.color;g.lineWidth=3;
   if(!reduced){g.shadowColor=p.color;g.shadowBlur=18;}
@@ -122,20 +113,6 @@ function drawQi(g,p,x,y,time,reduced) {
   }
   g.restore();
 }
-function projectileVfx(g,p,x,y,time,reduced=false) {
-  if(p.k!=='orb') return;
-  if(p.effect){drawQi(g,p,x,y,time,reduced);return true;}
-  const id=p.o.c.id, clock=reduced?0:time;
-  g.save();g.translate(x,y);g.strokeStyle=p.color;g.fillStyle=p.color;g.lineWidth=2;g.globalAlpha=.75;
-  if(id==='ninh') {
-    g.rotate(clock*.04);g.beginPath();for(let i=0;i<=6;i++){const a=i*Math.PI/3;g.lineTo(Math.cos(a)*(p.r+7),Math.sin(a)*(p.r+7));}g.stroke();
-    if(!p.vx){g.rotate(-clock*.08);g.strokeRect(-p.r,-p.r,p.r*2,p.r*2);}
-  } else if(id==='duong') {
-    if(p.vy){for(let i=1;i<=4;i++){g.globalAlpha=.5/i;g.fillRect(-p.r*.5,-i*14,p.r,16);}}
-    else {g.beginPath();g.arc(0,0,p.r+6,0,Math.PI*2);g.stroke();g.rotate(clock*.05);g.strokeRect(-p.r*.6,-p.r*.6,p.r*1.2,p.r*1.2);}
-  }
-  g.restore();
-}
 function impactVfx(g,p,x,y) {
   const q=p.t/p.life, size=(p.big?34:24)*(1+q), color=SKILL_COLORS[p.id];
   if(!color) return;
@@ -151,4 +128,4 @@ function impactVfx(g,p,x,y) {
   }
   g.restore();
 }
-if(typeof module!=='undefined') module.exports={spiritBeam,combatZoom,skillFrame,skillVfx,projectileVfx,impactVfx};
+if(typeof module!=='undefined') module.exports={combatZoom,skillFrame,skillVfx,projectileVfx,impactVfx};

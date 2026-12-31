@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const {CHARS,world,step}=require('../public/sim');
 const input=()=>({E:{}});
 function cast(id,move='sp',block=false) {
-  const w=world(CHARS.find(c=>c.id===id),CHARS[0],350);
+  const w=world(CHARS.find(c=>c.id===id),CHARS[0]);
   w.f[0].x=100;w.f[1].x=850;w.f[0].mv=move;w.f[0].t=0;
   const effects=new Set();
   for(let frame=0;frame<210;frame++) {step(w,input(),{E:{},...(block?{d:1}:{})});for(const p of w.pr)if(p.effect)effects.add(p.effect);}

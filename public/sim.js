@@ -65,7 +65,7 @@ const SKILL2 = { kinh:{name:'Ảnh độn kiếm trảm',color:'#b3bfff'}, duong
 const skillOf = c => SKILL2[c.id] || {name:'Bộc phát phá thủ',color:'#e3c7ff'};
 const readySkill = (A,k) => A.energy >= (k === 'sp' ? 20 : 35) && !A.cd[k];
 const mk = (c, x, face) => ({ c, x, y:0, vx:0, vy:0, face, hp:c.hp, rage:0, energy:100, cd:{sp:0,skill:0,evade:0}, evadeBuffer:0, escapeBuffer:0, ju:0, jumps:0, mv:null, t:0, did:0, stun:0, bs:0, down:0, fall:false, inv:0, combo:0, cdmg:0, jug:0, duck:false, walk:0, pv:{}, inp:{}, name:'' });
-const world = (a, b, view = 640) => ({ t:0, stop:0, dark:0, f:[mk(a, STAGE/2 - 85, 1), mk(b, STAGE/2 + 85, -1)], pr:[], ev:[], time:60 * 60, over:false, view });
+const world = (a, b) => ({ t:0, stop:0, dark:0, f:[mk(a, STAGE/2 - 85, 1), mk(b, STAGE/2 + 85, -1)], pr:[], ev:[], time:60 * 60, over:false });
 const ev = (w, t, o = {}) => w.ev.push({ t, ...o });
 const idx = (w, f) => w.f.indexOf(f);
 const bodyH = D => D.duck || D.bs && D.inp.d ? 74 : 112;
@@ -94,7 +94,8 @@ function land(w, A, D, m, o = {}) { // đòn chạm đối thủ
   const counter = D.mv && !hurtNow;
   D.combo++; if (D.fall) D.jug++;
   let dmg = m.dmg * (o.ult ? 1 : Math.max(.4, SCALE[Math.min(9, D.combo - 1)])) * (counter ? 1.2 : 1) * (A.c.pow || 1) * (ngheo(A) ? 1.15 : 1); // pow: trùm đánh đau hơn
-  D.hp = Math.max(0, D.hp - dmg); D.cdmg += dmg;
+  D.hp = Math.max(w.train ? 1 : 0, D.hp - dmg); // phòng tập: bao cát không bao giờ gục
+  D.cdmg += dmg;
   if (!o.ult) A.rage = Math.min(100, A.rage + dmg * 1.05);
   D.rage = Math.min(100, D.rage + dmg * .95); // ăn đòn cũng tích nộ
   D.mv = null; D.stun = m.stun; D.vx = dir * m.kb;
@@ -257,7 +258,7 @@ function act(w, A, D, e) {
       }
       if (A.did === 1) A.inv = Math.max(A.inv, 2);
     } else if (A.c.id === 'vang') { // lái xe tải tông, trúng thì ủi đối thủ đi rồi hất tung
-      if (t === 1) A.ht = 0; if (t === 12) ev(w, 'horn');
+      if (t === 1) A.ht = 0; if (t === 12) ev(w, 'horn', { x:A.x });
       if (t >= 18 && t < (A.did === 1 ? 92 : 62) && A.did !== 2) A.vx = A.face * (A.did === 1 ? 6 : 11);
       if (!A.did && t >= 18 && t < 62 && dx > -14 && dx < 98 && D.y > -84) { A.did = land(w, A, D, { dmg:8, stun:30, kb:0, big:1, sp:1 }, { ult:1, y:D.y - 60 }); A.ht = t; }
       if (A.did === 1) {
@@ -315,9 +316,11 @@ function read(w, A, raw) {
   if (on('v')) A.evadeBuffer = 3;
   if (on('o')) A.escapeBuffer = 3;
 }
+// Phím chiêu chưa đủ khí / nộ thì nhường phím bấm sau, không chặn hàng đợi
+const usable = (w, A, q) => q.k === 'p' || (q.k === 'x' ? A.y === 0 && A.rage >= 100 : q.modU ? readySkill(A, 'skill') : A.y < 0 || readySkill(A, 'sp') && (q.modD && !!RUSH[A.c.id] || !w.pr.some(p => p.o === A && !MUA(p))));
 function stepF(w, A, D, raw) {
   read(w, A, raw); const B = A.face > 0 ? 'l' : 'r', e = {};
-  for (const z of A.q) z.n--; A.q = A.q.filter(z => z.n > 0); if (A.q.length) { const q=A.q[0]; e[q.k]=true; e.modU=q.modU; e.modD=q.modD; } if (A.ju > 0) { A.ju--; e.j = true; } e.v=A.evadeBuffer>0; if(A.evadeBuffer>0) A.evadeBuffer--; e.o=A.escapeBuffer>0; if(A.escapeBuffer>0) A.escapeBuffer--;
+  for (const z of A.q) z.n--; A.q = A.q.filter(z => z.n > 0); while (A.q.length > 1 && !usable(w, A, A.q[0])) A.q.shift(); if (A.q.length) { const q=A.q[0]; e[q.k]=true; e.modU=q.modU; e.modD=q.modD; } if (A.ju > 0) { A.ju--; e.j = true; } e.v=A.evadeBuffer>0; if(A.evadeBuffer>0) A.evadeBuffer--; e.o=A.escapeBuffer>0; if(A.escapeBuffer>0) A.escapeBuffer--;
   if (A.inv > 0) A.inv--;
   const alive = A.hp > 0 && !w.over;
   for (const key of Object.keys(A.cd)) if (A.cd[key]>0) A.cd[key]--;
@@ -400,7 +403,6 @@ function pose(w, f) { // dáng cần vẽ
     case 'cho': return f.t < 15 ? 'tw' : f.did === 1 ? (f.t < 104 ? 'mad' : 'idle') : f.t < 34 ? 'mad' : 'crouch';
   }
   if (f.mv === 'sp') switch (f.c.id) {
-
     case 'vang': return f.t < 6 ? 'crouch' : f.y < 0 ? 'spin' : 'crouch';
     case 'hong': return f.t < 12 ? 'tw' : f.t < 28 ? 'point' : 'idle';
     case 'gau': return f.t < 12 ? 'tw' : f.t < 27 ? 'slap' : 'idle';
@@ -425,35 +427,35 @@ function bot(lv, rnd = Math.random) {
   const tap = (k, n = 8, o = {}) => [[2, { ...o, [k]:1 }], [n, { ...o }]];
   return (w, me) => {
     const A = w.f[me], D = w.f[1 - me], F = A.face > 0 ? 'r' : 'l', B = A.face > 0 ? 'l' : 'r', d = Math.abs(D.x - A.x);
-    const cat = A.c.id === 'meo', dodge = cat || A.c.id === 'cam' || A.c.id === 'ly';
+    const cat = A.c.id === 'meo', dodge = cat || A.c.id === 'cam' || A.c.id === 'ly', near = dodge || ['vang', 'hong', 'cho', 'gau'].includes(A.c.id); // near: chiêu U không dùng để bắn xa
     const out = o => { const r = {}; for (const k in o) r[k === 'F' ? F : k === 'B' ? B : k] = o[k]; return r; };
     if (lv && (A.stun || A.fall) && !A.down && A.energy>=40 && !A.cd.evade && rnd()<.08) return {o:1};
     if (A.stun || A.fall || A.down) q = [];
     if (!q.length && wait-- <= 0) {
       wait = rnd() * T | 0; const r = rnd();
       const shot = w.pr.some(p => p.o === D && Math.abs(p.x - A.x) < 150), dmv = D.mv && MV[D.mv];
-      const leap = [[2, { j:1, F:1 }], [20, {}]];
-      if ((shot || (dmv && d < 125) || D.mv === 'ult') && rnd() < grd) q = dodge && shot && D.mv !== 'ult' ? leap : D.mv === 'ult' || !shot || rnd() < .6 ? [[D.mv === 'ult' ? 40 : 14, { d:1 }]] : leap;
+      const leap = [[2, { j:1, F:1 }], [20, {}]], sp = A.y === 0 && readySkill(A, 'sp') ? [[2, { s:1 }], [20, {}]] : leap, rush = [[2, { v:1, F:1 }], [15, { F:1 }], [2, { p:1 }], [16, {}]];
+      if ((shot || (dmv && d < 125) || D.mv === 'ult') && rnd() < grd) q = dodge && shot && D.mv !== 'ult' ? sp : D.mv === 'ult' || !shot || rnd() < .6 ? [[D.mv === 'ult' ? 40 : 14, { d:1 }]] : leap;
       else if (A.rage >= 100 && r < aggr * .6 && d < 200) q = [[2, { x:1 }], [10, {}]];
       else if (A.energy<25 && d>160) q = [[35,{}]];
       else if (readySkill(A,'skill') && d<230 && r<aggr*.4) q = [[2,{u:1,s:1}],[20,{}]];
       else if (A.y===0 && RUSH[A.c.id] && readySkill(A,'sp') && d<RUSH[A.c.id].range && r<aggr*.8) q = [[2,{d:1,s:1}],[20,{}]];
       else if (D.y < -30 && d < 90 && r < aggr) q = [[2, { u:1 }], [2, { u:1, p:1 }], [20, {}]];
-      else if (A.c.id === 'ca' && d > 110 && d < 245 && !D.duck && r < aggr * .35) q = leap;
-      else if (A.c.id === 'ly' && d < 96 && r > 1 - aggr * .12) q = leap;
-      else if (A.c.id === 'vang' && d > 70 && d < 150 && !D.duck && r < aggr * .28) q = leap;
-      else if (A.c.id === 'hong' && d > 100 && d < 245 && r < aggr * .32) q = leap;
-      else if (['gau', 'tuan', 'hiep'].includes(A.c.id) && d > 40 && d < 104 && r < aggr * .4) q = leap;
-      else if (A.c.id === 'cho' && d > 80 && d < 190 && r < aggr * .28) q = leap;
-      else if (A.c.id === 'cam' && d > 80 && d < 150 && r < aggr * .3) q = leap;
-      else if (cat && d < 130 && !D.mv && r > 1 - grd * .2) q = leap;
+      else if (A.c.id === 'ca' && d > 110 && d < 245 && !D.duck && r < aggr * .35) q = sp;
+      else if (A.c.id === 'ly' && d < 96 && r > 1 - aggr * .12) q = sp;
+      else if (A.c.id === 'vang' && d > 70 && d < 150 && !D.duck && r < aggr * .28) q = sp;
+      else if (A.c.id === 'hong' && d > 100 && d < 245 && r < aggr * .32) q = sp;
+      else if (['gau', 'tuan', 'hiep'].includes(A.c.id) && d > 40 && d < 104 && r < aggr * .4) q = sp;
+      else if (A.c.id === 'cho' && d > 80 && d < 190 && r < aggr * .28) q = sp;
+      else if (A.c.id === 'cam' && d > 80 && d < 150 && r < aggr * .3) q = sp;
+      else if (cat && d < 130 && !D.mv && r > 1 - grd * .2) q = sp;
       else if (d < (cat ? 76 : 88) && r < aggr) {
         const c = rnd();
         q = c < .25 ? [...tap('p'), ...tap('p'), ...tap('p', 20)] : c < .45 ? [...tap('p'), ...tap('p'), ...tap('p', 18)] : c < .6 ? [...tap('p'), ...tap('p', 10, {d:1})]
           : c < .75 && lv && !cat ? [...tap('p'), ...tap('p', 4), ...[[2,{u:1,p:1}],[20,{}]]] : c < .88 ? [[3, { d:1 }], [2, { d:1, p:1 }], [20, {}]] : [...tap('p', 14)];
       }
-      else if (d > 170 && r < aggr * .45) q = [[2, { F:1 }], [2, {}], [2, { F:1 }], [2, { F:1, p:1 }], [20, {}]];
-      else if (d > 110 && d < 230 && r < aggr * .3) q = [[2, { F:1 }], [2, {}], [2, { F:1 }], [2, { F:1, p:1 }], [20, {}]];
+      else if (d > 170 && r < aggr * .45) q = near ? rush : sp;
+      else if (d > 110 && d < 230 && r < aggr * .3) q = rush;
       else if (d < 190 && r < aggr * .4) q = [[3, { j:1, F:1 }], [16, { F:1 }], [2, { p:1 }], [12, {}]];
       else if (cat && d < 100) q = [[4, { F:1 }]]; // tay ngắn nên phải áp sát thêm
       else q = [[8 + rnd() * 14 | 0, rnd() < .74 ? { F:1 } : { B:1 }]];

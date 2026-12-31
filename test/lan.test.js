@@ -5,6 +5,7 @@ const { once } = require('node:events');
 const { setTimeout: pause } = require('node:timers/promises');
 const fs = require('node:fs');
 const path = require('node:path');
+const net = require('node:net');
 const vm = require('node:vm');
 const { webcrypto } = require('node:crypto');
 const { WebSocket } = require('ws');
@@ -95,6 +96,13 @@ test('LAN: static files, protocol validation, room lifecycle and two game client
   assert.equal((await fetch(base + '/server.js')).status, 404);
   assert.equal((await fetch(base + '/..%5cserver.js')).status, 404);
   assert.equal((await fetch(base + '/%E0%A4%A')).status, 400);
+  assert.equal((await fetch(base + '/%00.js')).status, 400);
+  for (let i = 0; i < 40; i++) { // nâng cấp sai rồi ngắt đột ngột: máy chủ phải sống
+    const raw = net.connect(server.address().port, '127.0.0.1'); raw.on('error', () => {});
+    await once(raw, 'connect'); raw.write('GET /bad HTTP/1.1\r\nHost: x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n');
+    setTimeout(() => raw.resetAndDestroy(), i % 5);
+  }
+  await pause(50);
   assert.equal((await fetch(base, { method: 'POST' })).status, 405);
   const info = await (await fetch(base + '/api/lan')).json();
   assert.equal(info.port, server.address().port);
@@ -122,7 +130,10 @@ test('LAN: static files, protocol validation, room lifecycle and two game client
   assert.equal(two.messages.find(m => m.e).e[0], 'a'.repeat(16));
   const third = await connect('tran-test', 'c'.repeat(16));
   await until(() => third.messages.some(m => m.full));
-  one.close();
+  const again = await connect('tran-test', 'a'.repeat(16)); // nối lại cùng mã: thay kết nối cũ, không báo đầy
+  await until(() => again.messages.some(m => m.all) && one.readyState === WebSocket.CLOSED);
+  assert.ok(!again.messages.some(m => m.full) && !two.messages.some(m => m.x));
+  again.close();
   await until(() => two.messages.some(m => m.x === 'a'.repeat(16)));
   two.send('{');
   await until(() => two.readyState === WebSocket.CLOSED);
@@ -172,7 +183,7 @@ test('LAN: static files, protocol validation, room lifecycle and two game client
   await until(() => b.lobby.read()?.c === 2);
   for (const c of [a, b]) {
     c.context.me = c === a ? (aHost ? 0 : 1) : (aHost ? 1 : 0);
-    c.rb = vm.runInContext('rollback(world(CHARS[13], CHARS[14], 640), me)', c.context);
+    c.rb = vm.runInContext('rollback(world(CHARS[13], CHARS[14]), me)', c.context);
     c.events.length = 0;
   }
   // Exercise the actual fast channel and rollback after deliberately different input.
